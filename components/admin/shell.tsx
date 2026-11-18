@@ -3,6 +3,7 @@
 import { LogOut, Menu } from "lucide-react"
 import { useState } from "react"
 
+import { Wordmark } from "@/components/brand"
 import { BlogsAdmin } from "@/components/admin/blogs"
 import { ContactAdmin } from "@/components/admin/contact"
 import { FleetAdmin } from "@/components/admin/fleet"
@@ -76,8 +77,7 @@ function Shell({ me, onLogout }: { me: ReturnType<typeof staff.get>[number]; onL
       <Button variant="outline" size="sm" onClick={onLogout}><LogOut /> Log out</Button>
     </div>
   )
-  // ponytail: swap to <Wordmark/> after merge
-  const brand = <span className="font-display text-3xl tracking-wide text-primary">{c.name}</span>
+  const brand = <Wordmark />
 
   return (
     <div className="min-h-screen bg-muted/40 lg:flex">
