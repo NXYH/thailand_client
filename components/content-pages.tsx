@@ -123,7 +123,7 @@ export function ReviewsPage() {
   const rated = c.listings.filter((l) => l.rating !== null)
   return (
     <main className={wrap}>
-      <SectionHeading title="Traveller Reviews" sub="What guests say after the trip." />
+      <SectionHeading title="Testimonials" sub={ts.length ? `${(ts.reduce((s, t) => s + t.rating, 0) / ts.length).toFixed(1)} / 5 from ${ts.length} traveller${ts.length === 1 ? "" : "s"}, in their own words.` : "What guests say after the trip."} />
       {rated.length > 0 && (
         <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
           {rated.map((l) => {
@@ -132,7 +132,7 @@ export function ReviewsPage() {
           })}
         </div>
       )}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{ts.map((t) => <TestimonialCard key={t.id} t={t} />)}</div>
+      {ts.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{ts.map((t) => <TestimonialCard key={t.id} t={t} />)}</div> : <p className="text-muted-foreground">No testimonials yet.</p>}
     </main>
   )
 }

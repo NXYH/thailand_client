@@ -1,6 +1,6 @@
-# Chalo Thailand
+# Indiago
 
-Thailand day tours for Indian travellers. Customers pick tours, add their details and send the booking to the company on WhatsApp.
+Thailand day tours, holiday packages and private cars for Indian travellers. Customers build a trip and send the enquiry to the company on WhatsApp.
 
 ```bash
 npm install

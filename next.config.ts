@@ -8,6 +8,9 @@ const lanAddresses = Object.values(networkInterfaces())
   .filter((net) => net?.family === "IPv4" && !net.internal)
   .map((net) => net!.address)
 
-const nextConfig: NextConfig = { allowedDevOrigins: lanAddresses }
+const nextConfig: NextConfig = {
+  allowedDevOrigins: lanAddresses,
+  redirects: async () => [{ source: "/reviews", destination: "/testimonials", permanent: true }],
+}
 
 export default nextConfig

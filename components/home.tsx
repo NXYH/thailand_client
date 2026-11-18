@@ -7,6 +7,7 @@ import { BlogCard } from "@/components/blog"
 import { Faq, TestimonialCard } from "@/components/content-pages"
 import { PriceTag, ProductCard, SectionHeading } from "@/components/kit"
 import { Reveal } from "@/components/reveal"
+import { Slideshow } from "@/components/slideshow"
 import { buttonVariants } from "@/components/ui/button"
 import { cheapestTier, durationLabel, rupees } from "@/lib/quote"
 import { blogs, contact, fleet, packages, testimonials, tours } from "@/lib/store"
@@ -16,6 +17,8 @@ const tiles = [
   { href: "/packages", icon: Map, title: "Packages", sub: "Hotels, transfers and tours in one price." },
   { href: "/fleet", icon: Car, title: "Private cars", sub: "A car and driver for the whole day." },
 ]
+
+const hero = [["Phuket", "/images/hero-phuket.jpg"], ["Krabi", "/images/hero-krabi.jpg"], ["Bangkok", "/images/hero-bangkok.jpg"], ["Pattaya", "/images/hero-pattaya.jpg"], ["Chiang Mai", "/images/hero-chiang-mai.jpg"]]
 
 const faq: [string, string][] = [
   ["Do I need a visa for Thailand?", "Rules change, so check the latest with the Thai embassy. We can send you a document checklist after you enquire."],
@@ -48,8 +51,7 @@ export function Home() {
   return (
     <main>
       <section className="relative flex min-h-[640px] items-end overflow-hidden text-white sm:min-h-[720px]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/hero-phuket.jpg" alt="" className="absolute inset-0 size-full object-cover" />
+        <Slideshow images={hero.map(([, src]) => src)} labels={hero.map(([name]) => name)} alt="Thailand" zoom eager interval={5500} className="absolute inset-0" dotsClassName="top-20 bottom-auto right-4 sm:right-6" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/15 to-black/45" />
         <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-white to-transparent" />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-28 pb-10 sm:px-6">
@@ -74,7 +76,7 @@ export function Home() {
         <SectionHeading eyebrow="Packages" title="Featured Packages" sub="Hotels, transfers and tours, sorted in one price." />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {pk.map((p) => (
-            <ProductCard key={p.id} href={`/packages/${p.id}`} image={p.images[0]} badge={p.badge} eyebrow={durationLabel(p.days.length, p.nights)} title={p.title}
+            <ProductCard key={p.id} href={`/packages/${p.id}`} images={p.images} badge={p.badge} eyebrow={durationLabel(p.days.length, p.nights)} title={p.title}
               meta={<span>{p.flightIncluded ? "Flight included" : "Flight not included"}</span>}
               price={<PriceTag from {...cheapestTier(p)} />}>
               <Link href={`/packages/${p.id}`} className={buttonVariants({ size: "sm" })}>View details</Link>
@@ -87,7 +89,7 @@ export function Home() {
         <SectionHeading eyebrow="Day tours" title="Popular Day Tours" sub="Pick one day or stack a few." />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {tr.map((t) => (
-            <ProductCard key={t.id} href={`/tours/${t.id}`} image={t.images[0]} badge={t.badge} eyebrow={t.location} title={t.title} meta={<span>{t.duration}</span>}
+            <ProductCard key={t.id} href={`/tours/${t.id}`} images={t.images} badge={t.badge} eyebrow={t.location} title={t.title} meta={<span>{t.duration}</span>}
               price={<PriceTag from price={t.price} discountPrice={t.discountPrice} />}>
               <Link href={`/tours/${t.id}`} className={buttonVariants({ size: "sm" })}>View details</Link>
             </ProductCard>
@@ -99,7 +101,7 @@ export function Home() {
         <SectionHeading eyebrow="Fleet" title="Private Cars" sub="Your own car and driver, from sedans to coaches." />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {fl.map((v) => (
-            <ProductCard key={v.id} href="/fleet" image={v.images[0]} eyebrow={v.type} title={v.name} meta={<span>{v.seats} seats · {v.bags} bags</span>}
+            <ProductCard key={v.id} href="/fleet" images={v.images} eyebrow={v.type} title={v.name} meta={<span>{v.seats} seats · {v.bags} bags</span>}
               price={<p className="leading-tight"><span className="block text-xs text-muted-foreground">Starting from</span><span className="text-xl font-semibold">{rupees(v.pricePerDay)}</span><span className="ml-1 text-sm text-muted-foreground">/ day</span></p>} />
           ))}
         </div>
@@ -122,9 +124,9 @@ export function Home() {
 
       {ts.length > 0 && (
         <Section>
-          <SectionHeading eyebrow="Reviews" title="Happy Travellers" sub="What guests say after the trip." />
+          <SectionHeading eyebrow="Testimonials" title="Happy Travellers" sub="What guests say after the trip." />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{ts.map((t) => <TestimonialCard key={t.id} t={t} />)}</div>
-          <Link href="/reviews" className={buttonVariants({ variant: "outline" }) + " mt-8"}>All reviews</Link>
+          <Link href="/testimonials" className={buttonVariants({ variant: "outline" }) + " mt-8"}>All testimonials</Link>
         </Section>
       )}
 

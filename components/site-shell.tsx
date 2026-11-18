@@ -15,8 +15,8 @@ import { whatsappUrl } from "@/lib/quote"
 import { cart, contact, fleet, packages, tours } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-const nav = [["/", "Home"], ["/tours", "Day tours"], ["/packages", "Packages"], ["/fleet", "Fleet"], ["/blog", "Blog"], ["/about", "About"], ["/contact", "Contact"]]
-const big = [["/tours", "Day tours", "/images/phi-phi-1.jpg"], ["/packages", "Packages", "/images/krabi-1.jpg"], ["/fleet", "Fleet", "/images/bangkok-1.jpg"]]
+const nav = [["/", "Home"], ["/tours", "Day tours"], ["/packages", "Packages"], ["/fleet", "Fleet"], ["/blog", "Blog"], ["/testimonials", "Testimonials"], ["/about", "About"], ["/contact", "Contact"]]
+const big = [["/tours", "Day tours", "/images/phi-phi-1.jpg"], ["/packages", "Packages", "/images/krabi-1.jpg"], ["/fleet", "Fleet", "/images/fleet-fortuner-1.jpg"]]
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const c = contact.use()
@@ -51,7 +51,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </Button>
             <Link href="/"><Wordmark light={clear} /></Link>
           </div>
-          <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-4 whitespace-nowrap md:flex lg:gap-6">
             {nav.slice(0, -1).map(([href, label]) => (
               <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="relative text-sm font-medium after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-current after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100">
                 {label}

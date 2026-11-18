@@ -12,6 +12,24 @@ export type Stop = { label: string; title: string; place: Place; chips?: { icon:
 
 const ICONS = { clock: Clock, meal: Utensils, bed: BedDouble }
 
+// Rows open on mouse hover (after a short pause, so sweeping past doesn't open everything) and stay open,
+// so content above the cursor never shifts. Click/tap still toggles, for touch.
+function useHoverOpen(initial: number[]) {
+  const [open, setOpen] = useState(initial)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const show = (i: number) => setOpen((o) => (o.includes(i) ? o : [...o, i]))
+  const toggle = (i: number) => setOpen((o) => (o.includes(i) ? o.filter((x) => x !== i) : [...o, i]))
+  const hover = (i: number, onShow?: () => void) => ({
+    onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType !== "mouse") return
+      clearTimeout(timer.current)
+      timer.current = setTimeout(() => { show(i); onShow?.() }, 150)
+    },
+    onPointerLeave: () => clearTimeout(timer.current),
+  })
+  return { open, show, toggle, hover }
+}
+
 function RouteStrip({ names }: { names: string[] }) {
   if (!names.length) return null
   const rows: string[][] = []
@@ -53,7 +71,7 @@ function RouteStrip({ names }: { names: string[] }) {
 }
 
 function Body({ stop }: { stop: Stop }) {
-  const [sub, setSub] = useState<number | null>(null)
+  const sub = useHoverOpen([])
   const { place } = stop
   const text = stop.summary ?? place.description
   return (
@@ -76,13 +94,13 @@ function Body({ stop }: { stop: Stop }) {
         </div>
       )}
       {stop.children?.map((c, i) => (
-        <div key={i} className="rounded-lg bg-background ring-1 ring-primary/15">
-          <button type="button" aria-expanded={sub === i} onClick={() => setSub(sub === i ? null : i)} className="flex w-full items-center gap-2 px-3 py-2 text-left font-medium">
+        <div key={i} className="rounded-lg bg-background ring-1 ring-primary/15" {...sub.hover(i)}>
+          <button type="button" aria-expanded={sub.open.includes(i)} onClick={() => sub.toggle(i)} className="flex w-full items-center gap-2 px-3 py-2 text-left font-medium">
             <span className="text-xs tracking-wide text-primary uppercase">{c.label}</span>
             <span className="flex-1">{c.title}</span>
-            <ChevronDown className={cn("size-4 transition-transform", sub === i && "rotate-180")} />
+            <ChevronDown className={cn("size-4 transition-transform", sub.open.includes(i) && "rotate-180")} />
           </button>
-          {sub === i && <Body stop={c} />}
+          {sub.open.includes(i) && <Body stop={c} />}
         </div>
       ))}
     </div>
@@ -95,13 +113,15 @@ export function Itinerary({ stops }: { stops: Stop[] }) {
 }
 
 function Timeline({ stops }: { stops: Stop[] }) {
-  const [open, setOpen] = useState<number | null>(0)
+  const rowsOpen = useHoverOpen([0])
+  const [active, setActive] = useState<number | null>(0) // row highlighted on the map
   const rows = useRef<(HTMLLIElement | null)[]>([])
   // Map points: every place (or the stop's own place), numbered by the top-level row.
   const points = stops.flatMap((s, i) => (s.children?.length ? s.children : [s]).map((c) => ({ n: i + 1, lat: c.place.lat, lng: c.place.lng, name: c.place.name || c.title })))
 
   const pick = (n: number) => {
-    setOpen(n - 1)
+    rowsOpen.show(n - 1)
+    setActive(n - 1)
     requestAnimationFrame(() => rows.current[n - 1]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }))
   }
 
@@ -110,22 +130,22 @@ function Timeline({ stops }: { stops: Stop[] }) {
       <RouteStrip names={stops.map((s) => s.title)} />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="order-first h-[260px] overflow-hidden rounded-[14px] border lg:sticky lg:top-24 lg:order-last lg:h-[480px]">
-          <ItineraryMap points={points} active={open === null ? null : open + 1} onPick={pick} />
+          <ItineraryMap points={points} active={active === null ? null : active + 1} onPick={pick} />
         </div>
         <ol className="relative space-y-3">
           <span className="absolute top-2 bottom-2 left-4 w-0.5 bg-primary/60" aria-hidden />
           {stops.map((s, i) => (
-            <li key={i} ref={(el) => { rows.current[i] = el }} className="relative pl-12">
+            <li key={i} ref={(el) => { rows.current[i] = el }} className="relative pl-12" {...rowsOpen.hover(i, () => setActive(i))}>
               <span className="absolute top-3 left-0 z-10 flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span>
               <div className="rounded-[14px] bg-primary/[0.04]">
-                <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center gap-3 p-4 text-left">
+                <button type="button" aria-expanded={rowsOpen.open.includes(i)} onClick={() => { rowsOpen.toggle(i); setActive(i) }} className="flex w-full items-center gap-3 p-4 text-left">
                   <span className="flex-1">
                     <span className="block text-xs font-medium tracking-wide text-primary uppercase">{s.label}</span>
                     <span className="font-semibold">{s.title}</span>
                   </span>
-                  <ChevronDown className={cn("size-5 transition-transform", open === i && "rotate-180")} />
+                  <ChevronDown className={cn("size-5 transition-transform", rowsOpen.open.includes(i) && "rotate-180")} />
                 </button>
-                {open === i && <Body stop={s} />}
+                {rowsOpen.open.includes(i) && <Body stop={s} />}
               </div>
             </li>
           ))}

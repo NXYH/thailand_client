@@ -7,6 +7,7 @@ import { useState } from "react"
 import { Itinerary, type Stop } from "@/components/itinerary"
 import { Chip, PriceTag, ProductCard, SectionHeading, WhatsAppButton } from "@/components/kit"
 import { PackageQuoteForm } from "@/components/package-quote-form"
+import { Slideshow } from "@/components/slideshow"
 import { buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { cheapestTier, durationLabel, rupees, sale } from "@/lib/quote"
@@ -28,7 +29,7 @@ export function PackagesList() {
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {all.map((p) => (
           <ProductCard
-            key={p.id} href={`/packages/${p.id}`} image={p.images[0]} badge={p.badge} eyebrow={dur(p)} title={p.title}
+            key={p.id} href={`/packages/${p.id}`} images={p.images} badge={p.badge} eyebrow={dur(p)} title={p.title}
             meta={<><span className="w-full">{route(p).join(" • ")}</span><Chip icon={<Plane className="size-3.5" />}>{flight(p)}</Chip>{p.themes.map((t) => <Chip key={t}>{t}</Chip>)}</>}
             price={<PriceTag from {...cheapestTier(p)} />}
           >
@@ -115,10 +116,7 @@ export function PackageDetail({ id }: { id: string }) {
     <main>
       <section className={sec}>
         <div className="grid gap-2 overflow-hidden rounded-2xl lg:grid-cols-2">
-          {pics[0] ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={pics[0]} alt={pkg.title} className="aspect-[4/3] size-full object-cover lg:aspect-auto lg:h-[420px]" />
-          ) : <div className="aspect-[4/3] w-full bg-primary/10 lg:aspect-auto lg:h-[420px]" />}
+          <Slideshow images={pics} alt={pkg.title} zoom dots eager className="aspect-[4/3] w-full lg:aspect-auto lg:h-[420px]" />
           <div className="hidden grid-cols-2 gap-2 lg:grid">
             {pics.slice(1, 5).map((s, i) => (
               // eslint-disable-next-line @next/next/no-img-element

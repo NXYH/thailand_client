@@ -34,7 +34,7 @@ const cancellation = `<h2>Payment schedule</h2>
 <p>If we cancel for weather or safety, you can move to another date or take a full refund for that tour. Refunds are returned by the same method within 10 working days.</p>`
 
 export const seedContact: Contact = {
-  name: "Chalo Thailand",
+  name: "Indiago",
   tagline: "Thailand day tours, holidays and private cars for Indian travellers",
   about: "We plan Thailand trips for Indian travellers. Book a day tour with hotel pickup, a holiday package with hotels and transfers included, or a private car with driver for as long as you need. Tell us who is coming and we sort out the rest, priced in rupees.",
   address: "Phuket, Thailand", phone: "+66 81 234 5678", email: "hello@example.com",

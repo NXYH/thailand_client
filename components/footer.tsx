@@ -7,7 +7,7 @@ import { Wordmark } from "@/components/brand"
 import { Shoreline } from "@/components/shoreline"
 import { contact } from "@/lib/store"
 
-const explore = [["/tours", "Day tours"], ["/packages", "Packages"], ["/fleet", "Fleet"], ["/blog", "Blog"], ["/reviews", "Reviews"], ["/about", "About"]]
+const explore = [["/tours", "Day tours"], ["/packages", "Packages"], ["/fleet", "Fleet"], ["/blog", "Blog"], ["/testimonials", "Testimonials"], ["/about", "About"]]
 const policies = [["/privacy", "Privacy"], ["/terms", "Terms"], ["/cancellation", "Cancellation"]]
 
 const Social = ({ href, label }: { href: string; label: string }) =>
@@ -75,7 +75,7 @@ export function Footer() {
       </div>
       <div className="mt-8 overflow-hidden">
         <p aria-hidden className="text-center font-display leading-none whitespace-nowrap text-white/10 select-none" style={{ fontSize: "clamp(2.5rem,10vw,9rem)" }}>
-          CHALO THAILAND
+          {c.name.toUpperCase()}
         </p>
       </div>
       <p className="pb-24 text-center text-xs text-white/85">

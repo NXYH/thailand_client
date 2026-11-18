@@ -56,14 +56,14 @@ function Related({ kind, id }: { kind: string; id: string }) {
   const t = tours.use(), p = packages.use(), f = fleet.use()
   if (kind === "tour") {
     const x = t.find((i) => i.id === id && i.published)
-    return x ? <ProductCard href={`/tours/${x.id}`} image={x.images[0]} eyebrow="Day tour" title={x.title} meta={<span>{x.duration}</span>} price={<PriceTag from price={x.price} discountPrice={x.discountPrice} />} /> : null
+    return x ? <ProductCard href={`/tours/${x.id}`} images={x.images} eyebrow="Day tour" title={x.title} meta={<span>{x.duration}</span>} price={<PriceTag from price={x.price} discountPrice={x.discountPrice} />} /> : null
   }
   if (kind === "package") {
     const x = p.find((i) => i.id === id && i.published)
-    return x ? <ProductCard href={`/packages/${x.id}`} image={x.images[0]} eyebrow="Package" title={x.title} meta={<span>{durationLabel(x.days.length, x.nights)}</span>} price={<PriceTag from {...cheapestTier(x)} />} /> : null
+    return x ? <ProductCard href={`/packages/${x.id}`} images={x.images} eyebrow="Package" title={x.title} meta={<span>{durationLabel(x.days.length, x.nights)}</span>} price={<PriceTag from {...cheapestTier(x)} />} /> : null
   }
   const x = f.find((i) => i.id === id && i.published)
-  return x ? <ProductCard href="/fleet" image={x.images[0]} eyebrow="Private car" title={x.name} meta={<span>{x.seats} seats</span>} price={<p className="font-semibold">{rupees(x.pricePerDay)} <span className="text-sm font-normal text-muted-foreground">/ day</span></p>} /> : null
+  return x ? <ProductCard href="/fleet" images={x.images} eyebrow="Private car" title={x.name} meta={<span>{x.seats} seats</span>} price={<p className="font-semibold">{rupees(x.pricePerDay)} <span className="text-sm font-normal text-muted-foreground">/ day</span></p>} /> : null
 }
 
 export function BlogPost({ slug }: { slug: string }) {

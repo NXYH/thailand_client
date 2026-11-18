@@ -124,9 +124,24 @@
   transform-origin: center;
 }
 
+/* <Slideshow zoom>: slow drift, always running so a slide never snaps back mid-fade */
+@keyframes slide-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12) translate(-1.5%, -1%);
+  }
+}
+
+.slide-zoom {
+  animation: slide-zoom 18s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shore-drift,
-  .shore-bob {
+  .shore-bob,
+  .slide-zoom {
     animation: none;
   }
 }

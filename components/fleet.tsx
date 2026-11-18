@@ -4,6 +4,7 @@ import { Luggage, Users } from "lucide-react"
 import { useState } from "react"
 
 import { Chip, WhatsAppButton } from "@/components/kit"
+import { Slideshow } from "@/components/slideshow"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { contact, fleet } from "@/lib/store"
@@ -12,17 +13,7 @@ import type { Vehicle } from "@/lib/types"
 
 const EMPTY: FleetForm = { name: "", mobile: "", email: "", people: 2, boarding: "", dropoff: "", days: 1, date: "" }
 
-// ponytail: native scroll-snap strip instead of embla; fine for 2-4 photos.
-function Photos({ v }: { v: Vehicle }) {
-  return (
-    <div className="flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto bg-muted [scrollbar-width:none]">
-      {v.images.map((src, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={i} src={src} alt={`${v.name} photo ${i + 1}`} loading="lazy" className="size-full shrink-0 snap-center object-cover" />
-      ))}
-    </div>
-  )
-}
+const Photos = ({ v }: { v: Vehicle }) => <Slideshow images={v.images} alt={v.name} dots className="aspect-[4/3] bg-muted" />
 
 export function FleetBrowser() {
   const vehicles = fleet.use()

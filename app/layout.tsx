@@ -16,7 +16,7 @@ export const viewport: Viewport = { themeColor: "#ffffff" }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={cn("antialiased", poppins.variable, bebas.variable)}>
+    <html lang="en" data-scroll-behavior="smooth" className={cn("antialiased", poppins.variable, bebas.variable)}>
       <body>
         {children}
         <Toaster position="top-center" />

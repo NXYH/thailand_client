@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useState } from "react"
 
 import { Gallery } from "@/components/gallery"
+import { Slideshow } from "@/components/slideshow"
 import { Itinerary, type Stop } from "@/components/itinerary"
 import { Chip, PriceTag, ProductCard, SectionHeading, WhatsAppButton } from "@/components/kit"
 import { TourQuoteForm } from "@/components/tour-quote-form"
@@ -45,7 +46,7 @@ export function TourList() {
           <ProductCard
             key={t.id}
             href={`/tours/${t.id}`}
-            image={t.images[0]}
+            images={t.images}
             badge={t.badge}
             eyebrow={t.location}
             title={t.title}
@@ -85,6 +86,7 @@ export function TourDetail({ id }: { id: string }) {
   return (
     <main className="mx-auto max-w-4xl space-y-14 px-4 py-10 sm:px-6">
       <section>
+        <Slideshow images={t.images} alt={t.title} zoom dots eager className="mb-3 aspect-[16/9] w-full rounded-2xl" />
         <Gallery images={t.images} alt={t.title} />
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
           <div>
