@@ -5,7 +5,7 @@ import { useState } from "react"
 
 import { PriceTag, ProductCard, SectionHeading } from "@/components/kit"
 import { RichHtml } from "@/components/rich-html"
-import { durationLabel, fromPrice, rupees } from "@/lib/quote"
+import { cheapestTier, durationLabel, rupees } from "@/lib/quote"
 import { blogs, fleet, packages, tours } from "@/lib/store"
 import type { Blog } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -18,7 +18,7 @@ export function BlogCard({ b }: { b: Blog }) {
     <Link href={`/blog/${b.slug}`} className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:shadow-lg">
       <div className="aspect-[16/10] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={b.cover} alt={b.title} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        {b.cover ? <img src={b.cover} alt={b.title} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <span className="block size-full bg-primary/10" />}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <p className="text-xs font-medium tracking-wide text-primary uppercase">{b.category}</p>
@@ -60,7 +60,7 @@ function Related({ kind, id }: { kind: string; id: string }) {
   }
   if (kind === "package") {
     const x = p.find((i) => i.id === id && i.published)
-    return x ? <ProductCard href={`/packages/${x.id}`} image={x.images[0]} eyebrow="Package" title={x.title} meta={<span>{durationLabel(x.days.length, x.nights)}</span>} price={<PriceTag from price={fromPrice(x)} discountPrice={null} />} /> : null
+    return x ? <ProductCard href={`/packages/${x.id}`} image={x.images[0]} eyebrow="Package" title={x.title} meta={<span>{durationLabel(x.days.length, x.nights)}</span>} price={<PriceTag from {...cheapestTier(x)} />} /> : null
   }
   const x = f.find((i) => i.id === id && i.published)
   return x ? <ProductCard href="/fleet" image={x.images[0]} eyebrow="Private car" title={x.name} meta={<span>{x.seats} seats</span>} price={<p className="font-semibold">{rupees(x.pricePerDay)} <span className="text-sm font-normal text-muted-foreground">/ day</span></p>} /> : null
@@ -69,21 +69,23 @@ function Related({ kind, id }: { kind: string; id: string }) {
 export function BlogPost({ slug }: { slug: string }) {
   const all = blogs.use()
   const ready = blogs.useReady()
+  const pool: Record<string, { id: string; published: boolean }[]> = { tour: tours.use(), package: packages.use(), vehicle: fleet.use() }
   const b = all.find((x) => x.slug === slug && x.published)
   if (!b) return <main className="mx-auto max-w-3xl px-4 py-24 text-center">{ready ? <><h1 className="font-display text-5xl">Post not found</h1><Link href="/blog" className="mt-4 inline-block text-primary underline">Back to blog</Link></> : null}</main>
+  const related = b.related.filter((r) => pool[r.kind]?.some((i) => i.id === r.id && i.published)).slice(0, 3)
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <p className="text-sm font-medium tracking-wide text-primary uppercase">{b.category}</p>
       <h1 className="mt-1 font-display text-5xl leading-tight tracking-wide sm:text-6xl">{b.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{dateLabel(b.date)} · {readMins(b.html)} min read</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={b.cover} alt={b.title} className="my-6 aspect-[16/9] w-full rounded-2xl object-cover" />
+      {b.cover && <img src={b.cover} alt={b.title} className="my-6 aspect-[16/9] w-full rounded-2xl object-cover" />}
       <RichHtml html={b.html} />
-      {b.related.length > 0 && (
+      {related.length > 0 && (
         <section className="mt-14">
           <SectionHeading title="Plan This Trip" sub="Pick up where the post leaves off." />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {b.related.slice(0, 3).map((r) => <Related key={r.kind + r.id} kind={r.kind} id={r.id} />)}
+            {related.map((r) => <Related key={r.kind + r.id} kind={r.kind} id={r.id} />)}
           </div>
         </section>
       )}

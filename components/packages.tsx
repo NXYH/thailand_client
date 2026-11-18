@@ -9,7 +9,7 @@ import { Chip, PriceTag, ProductCard, SectionHeading, WhatsAppButton } from "@/c
 import { PackageQuoteForm } from "@/components/package-quote-form"
 import { buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
-import { durationLabel, fromPrice, rupees, sale } from "@/lib/quote"
+import { cheapestTier, durationLabel, rupees, sale } from "@/lib/quote"
 import { contact, packages } from "@/lib/store"
 import { AGES, type Addon, type Package } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -22,24 +22,22 @@ export function PackagesList() {
   const all = packages.use().filter((p) => p.published)
   const phone = contact.use().whatsapp.packages
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-28 pb-16 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <SectionHeading eyebrow="Packages" title="Thailand holiday packages" sub="Stay, transfers and sightseeing sorted. Pick your hotel level and we handle the rest." />
+      {all.length === 0 && <p className="text-muted-foreground">No packages yet. Message us on WhatsApp and we&apos;ll plan one for you.</p>}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {all.map((p) => {
-          const cheapest = p.tiers.reduce<(typeof p.tiers)[number] | null>((m, t) => (!m || sale(t.prices.adult) < sale(m.prices.adult) ? t : m), null)
-          return (
-            <ProductCard
-              key={p.id} href={`/packages/${p.id}`} image={p.images[0] ?? ""} badge={p.badge} eyebrow={dur(p)} title={p.title}
-              meta={<><span className="w-full">{route(p).join(" • ")}</span><Chip icon={<Plane className="size-3.5" />}>{flight(p)}</Chip>{p.themes.map((t) => <Chip key={t}>{t}</Chip>)}</>}
-              price={<PriceTag from price={cheapest?.prices.adult.price ?? fromPrice(p)} discountPrice={cheapest?.prices.adult.discountPrice ?? null} />}
-            >
-              <div className="flex flex-col gap-2">
-                <Link href={`/packages/${p.id}`} className={buttonVariants({ size: "sm" })}>View details</Link>
-                <WhatsAppButton phone={phone} text={`Hi, I'd like to know more about the ${p.title} package.`} />
-              </div>
-            </ProductCard>
-          )
-        })}
+        {all.map((p) => (
+          <ProductCard
+            key={p.id} href={`/packages/${p.id}`} image={p.images[0]} badge={p.badge} eyebrow={dur(p)} title={p.title}
+            meta={<><span className="w-full">{route(p).join(" • ")}</span><Chip icon={<Plane className="size-3.5" />}>{flight(p)}</Chip>{p.themes.map((t) => <Chip key={t}>{t}</Chip>)}</>}
+            price={<PriceTag from {...cheapestTier(p)} />}
+          >
+            <div className="flex flex-col gap-2">
+              <Link href={`/packages/${p.id}`} className={buttonVariants({ size: "sm" })}>View details</Link>
+              <WhatsAppButton phone={phone} text={`Hi, I'd like to know more about the ${p.title} package.`} />
+            </div>
+          </ProductCard>
+        ))}
       </div>
     </main>
   )
@@ -76,11 +74,12 @@ function AddonCard({ a }: { a: Addon }) {
 }
 
 function toStops(p: Package): Stop[] {
-  // ponytail: days with no places are skipped (the map needs a coordinate per stop).
-  return p.days.filter((d) => d.places.length).map((d) => ({
+  // A day with no places gets a 0,0 placeholder, which the map drops, so numbering still matches DAY n.
+  const none = { id: "", name: "", lat: 0, lng: 0, description: "", activities: [], images: [] }
+  return p.days.map((d) => ({
     label: `DAY ${d.n}`, title: d.title, summary: d.summary,
     // The parent keeps only coordinates so its body doesn't repeat the first place's gallery.
-    place: { ...d.places[0], description: "", activities: [], images: [] },
+    place: { ...(d.places[0] ?? none), description: "", activities: [], images: [] },
     chips: [...(d.meals ? [{ icon: "meal" as const, text: d.meals }] : []), ...(d.overnight ? [{ icon: "bed" as const, text: d.overnight }] : [])],
     children: d.places.map((pl) => ({ label: "", title: pl.name, place: pl, summary: pl.description, chips: pl.duration ? [{ icon: "clock" as const, text: pl.duration }] : [] })),
   }))
@@ -93,7 +92,7 @@ export function PackageDetail({ id }: { id: string }) {
   const [pick, setPick] = useState<3 | 4 | 5 | null>(null)
   if (!pkg) {
     return (
-      <main className="mx-auto max-w-6xl px-4 pt-32 pb-24 text-center sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-24 text-center sm:px-6">
         <h1 className="font-display text-5xl">{ready ? "Package not found" : "Loading"}</h1>
         {ready && <Link href="/packages" className={cn(buttonVariants(), "mt-6")}>See all packages</Link>}
       </main>
@@ -114,10 +113,12 @@ export function PackageDetail({ id }: { id: string }) {
 
   return (
     <main>
-      <section className={cn(sec, "pt-28")}>
+      <section className={sec}>
         <div className="grid gap-2 overflow-hidden rounded-2xl lg:grid-cols-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pics[0]} alt={pkg.title} className="aspect-[4/3] size-full object-cover lg:aspect-auto lg:h-[420px]" />
+          {pics[0] ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={pics[0]} alt={pkg.title} className="aspect-[4/3] size-full object-cover lg:aspect-auto lg:h-[420px]" />
+          ) : <div className="aspect-[4/3] w-full bg-primary/10 lg:aspect-auto lg:h-[420px]" />}
           <div className="hidden grid-cols-2 gap-2 lg:grid">
             {pics.slice(1, 5).map((s, i) => (
               // eslint-disable-next-line @next/next/no-img-element

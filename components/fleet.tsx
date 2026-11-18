@@ -71,8 +71,8 @@ export function FleetBrowser() {
       </form>
 
       <div>
-        <p className="mb-4 font-medium" aria-live="polite">
-          {shown.length} {shown.length === 1 ? "vehicle fits" : "vehicles fit"} {form.people} {form.people === 1 ? "person" : "people"}
+        <p className="mb-4 min-h-6 font-medium" aria-live="polite">
+          {form.people >= 1 && `${shown.length} ${shown.length === 1 ? "vehicle fits" : "vehicles fit"} ${form.people} ${form.people === 1 ? "person" : "people"}`}
         </p>
         {shown.length === 0 ? (
           <div className="rounded-2xl border bg-muted/40 p-8 text-center">
