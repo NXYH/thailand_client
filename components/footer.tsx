@@ -17,7 +17,7 @@ const Social = ({ href, label }: { href: string; label: string }) =>
     </a>
   ) : null
 
-const Head = ({ children }: { children: React.ReactNode }) => <h3 className="mb-4 text-xs font-medium tracking-[0.2em] text-white/60 uppercase">{children}</h3>
+const Head = ({ children }: { children: React.ReactNode }) => <h3 className="mb-4 text-xs font-medium tracking-[0.2em] text-white/85 uppercase">{children}</h3>
 
 const List = ({ title, items }: { title: string; items: string[][] }) => (
   <nav aria-label={title}>
@@ -34,19 +34,21 @@ const List = ({ title, items }: { title: string; items: string[][] }) => (
 
 export function Footer() {
   const c = contact.use()
-  const rows = [
+  const all: [typeof Clock, string, string, string][] = [
     [MapPin, "Visit us", c.address, ""],
     [Phone, "Call us", c.phone, `tel:${c.phone.replace(/[^\d+]/g, "")}`],
     [Mail, "Email us", c.email, `mailto:${c.email}`],
     [Clock, "Hours", c.hours, ""],
-  ] as const
+  ]
+  const rows = all.filter((r) => r[2].trim()) // hide empty rows
   return (
-    <footer className="relative mt-20 bg-[#106482] bg-linear-to-b from-[#106482] from-60% to-[#1a8a9e] text-white sm:mt-32">
+    <footer className="relative mt-20 bg-[#106482] bg-linear-to-b from-[#106482] from-60% to-[#0d5470] text-white sm:mt-32">
       <Shoreline />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Wordmark light />
-          <p className="mt-3 max-w-sm text-white/85">{c.tagline}</p>
+          <p className="mt-3 max-w-sm text-white/90">{c.tagline}</p>
+          {c.about && <p className="mt-2 line-clamp-3 max-w-sm text-sm text-white/85">{c.about}</p>}
           {c.tatLicence && <p className="mt-5 inline-block rounded-lg bg-white px-3 py-2 text-sm font-medium text-primary">TAT licence {c.tatLicence}</p>}
           <div className="mt-5 flex flex-wrap gap-2">
             <Social href={c.socials.instagram} label="Instagram" />
@@ -64,7 +66,7 @@ export function Footer() {
             <div key={label} className="flex gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/15"><Icon className="size-4" /></span>
               <div className="min-w-0">
-                <p className="text-xs tracking-widest text-white/60 uppercase">{label}</p>
+                <p className="text-xs tracking-widest text-white/85 uppercase">{label}</p>
                 {href ? <a href={href} className="break-words hover:underline">{value}</a> : <p>{value}</p>}
               </div>
             </div>
@@ -76,7 +78,7 @@ export function Footer() {
           CHALO THAILAND
         </p>
       </div>
-      <p className="pb-24 text-center text-xs text-white/60">
+      <p className="pb-24 text-center text-xs text-white/85">
         © {new Date().getFullYear()} {c.name} · <a href="/images/CREDITS.txt" className="underline">Photo credits</a>
       </p>
     </footer>

@@ -76,7 +76,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex-1 overflow-y-auto px-5 py-4">
             {big.map(([href, label, img]) => (
-              <Link key={href} href={href} onClick={() => setOpen(false)} className="flex items-center gap-4 py-2.5">
+              <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={path === href ? "page" : undefined} className="flex items-center gap-4 py-2.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img} alt="" className="size-14 rounded-full object-cover ring-1 ring-black/10" />
                 <span><span className="block text-lg font-semibold">{label}</span><span className="text-sm text-muted-foreground">{counts[href]} available</span></span>
@@ -84,13 +84,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             ))}
             <p className="mt-4 mb-1 text-xs font-medium tracking-[0.2em] text-primary uppercase">More</p>
             {nav.filter(([h]) => !big.some(([b]) => b === h)).map(([href, label]) => (
-              <Link key={href} href={href} onClick={() => setOpen(false)} className="block py-2.5 text-lg">{label}</Link>
+              <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={path === href ? "page" : undefined} className="block py-2.5 text-lg aria-[current=page]:font-semibold aria-[current=page]:text-primary">{label}</Link>
             ))}
           </div>
           <div className="flex items-center justify-between gap-3 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <p className="leading-tight"><span className="block font-semibold">Planning a trip?</span><span className="text-sm text-muted-foreground">We&apos;d love to help!</span></p>
             <div className="flex gap-2">
-              <a href={tel} aria-label="Call us" className="grid size-11 place-items-center rounded-full bg-primary/10 text-primary"><Phone className="size-5" /></a>
+              {c.phone.trim() && <a href={tel} aria-label="Call us" className="grid size-11 place-items-center rounded-full bg-primary/10 text-primary"><Phone className="size-5" /></a>}
               <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp us" className="grid size-11 place-items-center rounded-full bg-[#128c4a] text-white"><MessageCircle className="size-5" /></a>
             </div>
           </div>
