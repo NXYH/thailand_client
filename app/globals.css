@@ -100,3 +100,33 @@
     opacity: 0;
   }
 }
+
+/* footer */
+@keyframes shore-drift {
+  to {
+    transform: translateX(-360px);
+  }
+}
+
+@keyframes shore-bob {
+  50% {
+    transform: translateY(2px) rotate(1deg);
+  }
+}
+
+.shore-drift {
+  animation: shore-drift var(--d, 14s) linear infinite;
+}
+
+.shore-bob {
+  animation: shore-bob 4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shore-drift,
+  .shore-bob {
+    animation: none;
+  }
+}
