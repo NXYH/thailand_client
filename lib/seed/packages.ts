@@ -25,18 +25,18 @@ export const seedPackages: Package[] = [
     description: "Five easy days in Phuket. Two island days by boat, a morning in the old town, and time to rest by the pool. We handle every pickup, so you only need to turn up.",
     images: ["/images/hero-phuket.jpg", "/images/phi-phi-1.jpg", "/images/james-bond-1.jpg"],
     days: [
-      { n: 1, title: "Arrive in Phuket", summary: "We meet you at the airport and take you to your hotel. The evening is free for Patong beach and the night market.", meals: "Dinner on your own", overnight: "Patong, Phuket", places: [
-        p("Patong Beach", 7.8961, 98.2961, "Phuket's busiest beach, with a long sand front, shops and cafes. Sunset here is worth the short walk.", ["Sunset on the sand", "Evening stroll on Bangla Road", "Dinner at a beach cafe"], ["/images/hero-phuket.jpg"], "Evening"),
+      { n: 1, title: "Arrive in Phuket", summary: "We meet you at the airport and take you to your hotel. The evening is free for Patong beach and the night market.", meals: "Dinner on your own", overnight: "Overnight stay in Phuket", places: [
+        p("Patong Beach", 7.8961, 98.2961, "Phuket's busiest beach, with a long sand front, shops and cafes. Sunset here is worth the short walk.", ["Sunset on the sand", "Evening walk along the promenade", "Dinner at a beach cafe"], ["/images/hero-phuket.jpg"], "Evening"),
       ] },
-      { n: 2, title: "Phi Phi Islands", summary: "A full day by speedboat to Maya Bay, Pileh Lagoon and Phi Phi Don. Snorkel gear and lunch are included.", meals: "Breakfast, Lunch", overnight: "Patong, Phuket", places: [
+      { n: 2, title: "Phi Phi Islands", summary: "A full day by speedboat to Maya Bay, Pileh Lagoon and Phi Phi Don. Snorkel gear and lunch are included.", meals: "Breakfast, Lunch", overnight: "Overnight stay in Phuket", places: [
         p("Maya Bay", 7.6781, 98.7653, "The cliff-wrapped bay from the film The Beach. You walk a short path from the pier to the sand.", ["Walk the beach", "Photos from the pier"], ["/images/phi-phi-1.jpg"], "45 min"),
         p("Phi Phi Don", 7.7407, 98.7784, "The main island, where lunch is served beside the water. Swim and snorkel before the ride back.", ["Lunch on the island", "Swim and snorkel", "Viewpoint walk"], ["/images/phi-phi-3.jpg"], "3 hrs"),
       ] },
-      { n: 3, title: "James Bond Island", summary: "Cruise Phang Nga Bay, paddle a sea canoe into the caves and stop for lunch in a stilt village.", meals: "Breakfast, Lunch", overnight: "Patong, Phuket", places: [
+      { n: 3, title: "James Bond Island", summary: "Cruise Phang Nga Bay, paddle a sea canoe into the caves and stop for lunch in a stilt village.", meals: "Breakfast, Lunch", overnight: "Overnight stay in Phuket", places: [
         p("Khao Phing Kan", 8.2746, 98.5013, "The twin rocks from The Man with the Golden Gun. The viewpoint is a short walk from the boat.", ["Photos at the viewpoint", "Sea canoe through the caves"], ["/images/james-bond-1.jpg"], "1 hr"),
         p("Koh Panyee", 8.3144, 98.5006, "A fishing village on stilts, with lunch served over the water.", ["Lunch over the water", "Walk the village lanes"], ["/images/james-bond-3.jpg"], "1 hr 30 min"),
       ] },
-      { n: 4, title: "Phuket town and temples", summary: "A relaxed city day. See the Big Buddha, Wat Chalong and the painted shophouses of the old town.", meals: "Breakfast", overnight: "Patong, Phuket", places: [
+      { n: 4, title: "Phuket town and temples", summary: "A relaxed city day. See the Big Buddha, Wat Chalong and the painted shophouses of the old town.", meals: "Breakfast", overnight: "Overnight stay in Phuket", places: [
         p("Big Buddha", 7.8274, 98.3126, "A 45 metre white marble Buddha on a hilltop, with views over Chalong Bay and the south of the island.", ["Climb to the base", "Photos of the bay", "Light incense"], ["/images/hero-phuket.jpg"], "1 hr"),
         p("Wat Chalong", 7.8461, 98.3374, "Phuket's best-known temple, with a golden chedi and a quiet courtyard.", ["Walk the courtyard", "See the chedi"], ["/images/doi-suthep-1.jpg"], "45 min"),
         p("Old Phuket Town", 7.8841, 98.3883, "Sino-Portuguese shophouses in pastel colours. Stop for coffee and walk the lanes before the afternoon free time.", ["Walk Thalang Road", "Coffee in a shophouse cafe", "Sunday walking street if you are here"], ["/images/market-3.jpg"], "2 hrs"),
@@ -60,27 +60,27 @@ export const seedPackages: Package[] = [
   },
   {
     id: "phuket-krabi-6d5n", title: "Phuket + Krabi", nights: 5, themes: ["Beach", "Couples", "Islands"], flightIncluded: false, published: true, paymentPolicy,
-    description: "Two coasts in six days. Start with Phuket's islands and bays, cross to Krabi by road and boat, and spend the last days on quieter beaches with limestone cliffs behind them.",
+    description: "Two coasts in six days. Start with Phuket's islands and bays, cross to Krabi by road, and spend the last days on quieter beaches with limestone cliffs behind them.",
     images: ["/images/hero-krabi.jpg", "/images/krabi-1.jpg", "/images/phi-phi-1.jpg"],
     days: [
-      { n: 1, title: "Arrive in Phuket", summary: "Airport pickup, hotel check-in and an easy evening at Kata beach.", meals: "Dinner on your own", overnight: "Kata, Phuket", places: [
+      { n: 1, title: "Arrive in Phuket", summary: "Airport pickup, hotel check-in and an easy evening at Kata beach.", meals: "Dinner on your own", overnight: "Overnight stay in Phuket", places: [
         p("Kata Beach", 7.8199, 98.2987, "A wide, calm beach with soft sand, good for a first evening swim.", ["Sunset swim", "Dinner by the beach"], ["/images/hero-phuket.jpg"], "Evening"),
       ] },
-      { n: 2, title: "Phi Phi Islands", summary: "Full day by speedboat to Maya Bay, Pileh Lagoon and Phi Phi Don, with lunch on the island.", meals: "Breakfast, Lunch", overnight: "Kata, Phuket", places: [
+      { n: 2, title: "Phi Phi Islands", summary: "Full day by speedboat to Maya Bay, Pileh Lagoon and Phi Phi Don, with lunch on the island.", meals: "Breakfast, Lunch", overnight: "Overnight stay in Phuket", places: [
         p("Maya Bay", 7.6781, 98.7653, "The cliff-wrapped bay from the film The Beach.", ["Walk the beach", "Photos from the pier"], ["/images/phi-phi-1.jpg"], "45 min"),
         p("Pileh Lagoon", 7.6853, 98.7686, "A quiet green lagoon where the water stays calm.", ["Swim in the lagoon", "Snorkel over the coral"], ["/images/phi-phi-2.jpg"], "1 hr"),
         p("Phi Phi Don", 7.7407, 98.7784, "Lunch and free time on the main island.", ["Lunch on the island", "Beach time"], ["/images/phi-phi-3.jpg"], "2 hrs"),
       ] },
-      { n: 3, title: "Phuket to Krabi", summary: "Visit Big Buddha in the morning, then travel to Krabi by road. Check in and walk Ao Nang beach before dinner.", meals: "Breakfast", overnight: "Ao Nang, Krabi", places: [
+      { n: 3, title: "Phuket to Krabi", summary: "Visit Big Buddha in the morning, then travel to Krabi by road. Check in and walk Ao Nang beach before dinner.", meals: "Breakfast", overnight: "Overnight stay in Krabi", places: [
         p("Big Buddha", 7.8274, 98.3126, "A 45 metre marble Buddha with views over the south of Phuket.", ["Climb to the base", "Photos of the bay"], ["/images/hero-phuket.jpg"], "1 hr"),
         p("Ao Nang Beach", 8.0319, 98.8222, "Krabi's main beach town, with cafes along the sand and limestone cliffs at either end.", ["Sunset walk", "Dinner at a beachside cafe"], ["/images/krabi-1.jpg"], "Evening"),
       ] },
-      { n: 4, title: "Krabi 4 islands", summary: "Long-tail boat between Koh Poda, Chicken Island, Tup Island and Phra Nang Cave Beach, with lunch on the sand.", meals: "Breakfast, Lunch", overnight: "Ao Nang, Krabi", places: [
+      { n: 4, title: "Krabi 4 islands", summary: "Long-tail boat between Koh Poda, Chicken Island, Tup Island and Phra Nang Cave Beach, with lunch on the sand.", meals: "Breakfast, Lunch", overnight: "Overnight stay in Krabi", places: [
         p("Koh Poda", 7.9806, 98.8396, "White sand and shallow turquoise water, with lunch under the trees.", ["Swim and snorkel", "Beach lunch"], ["/images/krabi-2.jpg"], "2 hrs"),
         p("Chicken Island", 7.9553, 98.8486, "Named for the rock that looks like a chicken's head, with a busy reef around it.", ["Snorkel the reef"], ["/images/krabi-1.jpg"], "45 min"),
         p("Phra Nang Cave Beach", 8.0072, 98.8386, "A beach below tall cliffs, with a small cave shrine.", ["Visit the cave shrine", "Swim at the beach"], ["/images/krabi-3.jpg"], "1 hr 30 min"),
       ] },
-      { n: 5, title: "Railay and Tiger Cave", summary: "A free day. Most guests take the short boat to Railay in the morning, and we can add Tiger Cave Temple for the stairs and the view.", meals: "Breakfast", overnight: "Ao Nang, Krabi", places: [
+      { n: 5, title: "Railay and Tiger Cave", summary: "A free day. Most guests take the short boat to Railay in the morning, and we can add Tiger Cave Temple for the stairs and the view.", meals: "Breakfast", overnight: "Overnight stay in Krabi", places: [
         p("Railay Beach", 8.0112, 98.8381, "A beach cut off by cliffs, reached only by boat from Ao Nang.", ["Swim and sunbathe", "Walk to the lagoon viewpoint"], ["/images/krabi-3.jpg"], "4 hrs"),
         p("Tiger Cave Temple", 8.1233, 98.9078, "A temple at the foot of a cliff, with 1,237 steps to the top. The view over the plains is wide and quiet.", ["Climb the steps", "Meet the monks at the base"], ["/images/doi-suthep-2.jpg"], "2 hrs"),
       ] },
@@ -90,7 +90,7 @@ export const seedPackages: Package[] = [
     ],
     tiers: [tier(3, 38500, 29000, 10500), tier(4, 48000, 36000, 12500, 5)],
     inclusions: ["5 nights in your chosen hotels, twin sharing", "5 breakfasts", "2 lunches on the island tours", "Airport pickup and drop in a private car", "Private car from Phuket to Krabi", "Phi Phi island tour by speedboat", "Krabi 4 islands tour by long-tail", "National park fees in Phuket"],
-    exclusions: ["International flights from India", "National park fee in Krabi (about ₹800 per person)", "Lunch and dinner not listed in the itinerary", gstTcs, end],
+    exclusions: ["International flights from India", "National park fee in Krabi (about 400 baht per person)", "Lunch and dinner not listed in the itinerary", gstTcs, end],
     hotels: [
       hotel("pk-3a", "Kata Palm Hotel", 3, "Phuket", 2, ["Pool", "Wi-Fi", "Breakfast"], "/images/phi-phi-2.jpg"),
       hotel("pk-3b", "Ao Nang Garden Hotel", 3, "Krabi", 3, ["Pool", "Wi-Fi", "Breakfast"], "/images/krabi-2.jpg"),
@@ -116,10 +116,10 @@ export const seedPackages: Package[] = [
         p("Wat Pho", 13.7465, 100.4927, "Home to the 46 metre Reclining Buddha.", ["See the Reclining Buddha", "Drop coins in the 108 bowls"], ["/images/bangkok-2.jpg"], "1 hr"),
         p("Wat Arun", 13.7437, 100.4888, "The riverside Temple of Dawn, reached by ferry.", ["Climb the central tower", "Cross by ferry"], ["/images/bangkok-3.jpg"], "1 hr"),
       ] },
-      { n: 3, title: "Floating market and Chatuchak", summary: "An early start for Damnoen Saduak floating market and the Maeklong train market. Come back for a late afternoon at Chatuchak.", meals: "Breakfast", overnight: "Bangkok", places: [
+      { n: 3, title: "Floating market and Pratunam", summary: "An early start for Damnoen Saduak floating market and the Maeklong train market. Come back for a late afternoon of shopping at Pratunam.", meals: "Breakfast", overnight: "Bangkok", places: [
         p("Damnoen Saduak Floating Market", 13.5185, 99.9583, "Boats full of fruit and noodles in narrow canals.", ["Paddle boat ride", "Taste mango sticky rice"], ["/images/market-1.jpg"], "2 hrs"),
         p("Maeklong Railway Market", 13.4079, 99.9993, "A market on the tracks, with awnings that fold back for the train.", ["Watch the train pass"], ["/images/market-2.jpg"], "1 hr"),
-        p("Chatuchak Weekend Market", 13.7999, 100.5504, "One of the largest markets in the world, with clothes, home goods and street food. Open Saturday and Sunday.", ["Shop for clothes and crafts", "Coconut ice cream"], ["/images/market-3.jpg"], "2 hrs"),
+        p("Pratunam Market", 13.7507, 100.5399, "A busy daily market for clothes, bags and gifts, with street food at the edges.", ["Shop for clothes and gifts", "Coconut ice cream"], ["/images/market-3.jpg"], "2 hrs"),
       ] },
       { n: 4, title: "Bangkok to Pattaya", summary: "Drive to Pattaya. Visit the Sanctuary of Truth in the afternoon and spend the evening on the beachfront.", meals: "Breakfast", overnight: "Pattaya", places: [
         p("Sanctuary of Truth", 12.9733, 100.8892, "A giant temple carved from wood, standing over the sea. A guide walks you through it.", ["Guided walk inside", "Photos of the carvings"], ["/images/pattaya-2.jpg"], "2 hrs"),
@@ -161,19 +161,19 @@ export const seedPackages: Package[] = [
         p("Wat Mahathat", 14.3567, 100.5678, "Find the Buddha head held in the roots of a banyan tree.", ["See the Buddha head in the tree", "Walk the ruins"], ["/images/ayutthaya-1.jpg"], "1 hr 30 min"),
         p("Wat Chaiwatthanaram", 14.3453, 100.5436, "A riverside temple of tall towers, built in the Khmer style.", ["Walk the terraces", "Photos from the river"], ["/images/ayutthaya-2.jpg"], "1 hr 30 min"),
       ] },
-      { n: 4, title: "Fly to Phuket", summary: "An early visit to the floating market, then an afternoon flight to Phuket. Check in and watch the sunset at Promthep Cape.", meals: "Breakfast", overnight: "Patong, Phuket", places: [
+      { n: 4, title: "Fly to Phuket", summary: "An early visit to the floating market, then an afternoon flight to Phuket. Check in and watch the sunset at Promthep Cape.", meals: "Breakfast", overnight: "Overnight stay in Phuket", places: [
         p("Damnoen Saduak Floating Market", 13.5185, 99.9583, "Boats of fruit and noodles in narrow canals, best before the heat.", ["Paddle boat ride", "Taste mango sticky rice"], ["/images/market-1.jpg"], "2 hrs"),
         p("Promthep Cape", 7.7627, 98.305, "The southern tip of Phuket, famous for sunsets.", ["Sunset over the sea", "Walk to the lighthouse"], ["/images/hero-phuket.jpg"], "1 hr"),
       ] },
-      { n: 5, title: "Phi Phi Islands", summary: "Full day by speedboat to Maya Bay, Pileh Lagoon and Phi Phi Don.", meals: "Breakfast, Lunch", overnight: "Patong, Phuket", places: [
+      { n: 5, title: "Phi Phi Islands", summary: "Full day by speedboat to Maya Bay, Pileh Lagoon and Phi Phi Don.", meals: "Breakfast, Lunch", overnight: "Overnight stay in Phuket", places: [
         p("Maya Bay", 7.6781, 98.7653, "The cliff-wrapped bay from the film The Beach.", ["Walk the beach", "Photos from the pier"], ["/images/phi-phi-1.jpg"], "45 min"),
         p("Phi Phi Don", 7.7407, 98.7784, "Lunch and free time on the main island.", ["Lunch on the island", "Swim and snorkel"], ["/images/phi-phi-3.jpg"], "3 hrs"),
       ] },
-      { n: 6, title: "James Bond Island", summary: "Cruise Phang Nga Bay and paddle a sea canoe through the caves.", meals: "Breakfast, Lunch", overnight: "Patong, Phuket", places: [
+      { n: 6, title: "James Bond Island", summary: "Cruise Phang Nga Bay and paddle a sea canoe through the caves.", meals: "Breakfast, Lunch", overnight: "Overnight stay in Phuket", places: [
         p("Khao Phing Kan", 8.2746, 98.5013, "The twin rocks from The Man with the Golden Gun.", ["Photos at the viewpoint"], ["/images/james-bond-1.jpg"], "1 hr"),
         p("Panak Island", 8.2706, 98.5469, "Sea caves reached by canoe, with a paddler.", ["Sea canoe through the caves", "Spot monkeys on the rocks"], ["/images/james-bond-2.jpg"], "1 hr 30 min"),
       ] },
-      { n: 7, title: "Phuket at your pace", summary: "A free day. Most guests see the Big Buddha and the old town, or simply stay by the pool.", meals: "Breakfast", overnight: "Patong, Phuket", places: [
+      { n: 7, title: "Phuket at your pace", summary: "A free day. Most guests see the Big Buddha and the old town, or simply stay by the pool.", meals: "Breakfast", overnight: "Overnight stay in Phuket", places: [
         p("Big Buddha", 7.8274, 98.3126, "A 45 metre white marble Buddha with views of the bay.", ["Climb to the base", "Photos of the bay"], ["/images/hero-phuket.jpg"], "1 hr"),
         p("Old Phuket Town", 7.8841, 98.3883, "Pastel shophouses, cafes and small shops.", ["Walk Thalang Road", "Coffee in a shophouse cafe"], ["/images/market-3.jpg"], "2 hrs"),
       ] },
@@ -182,7 +182,7 @@ export const seedPackages: Package[] = [
       ] },
     ],
     tiers: [tier(3, 58000, 43500, 14000), tier(4, 69000, 51500, 16500, 5), tier(5, 88000, 66000, 20000)],
-    inclusions: ["7 nights in your chosen hotels, twin sharing", "7 breakfasts", "3 lunches on the tour days", "1 economy flight from Bangkok to Phuket with 20 kg bag", "Airport pickup and drop in a private car", "Grand Palace and Wat Arun tour with a guide", "Ayutthaya day trip with river cruise", "Phi Phi and James Bond Island tours by boat"],
+    inclusions: ["7 nights in your chosen hotels, twin sharing", "7 breakfasts", "3 lunches on the tour days", "1 economy flight from Bangkok to Phuket with 20 kg bag", "Airport pickup and drop in a private car", "Grand Palace and Wat Arun tour with a guide", "Damnoen Saduak floating market visit", "Ayutthaya day trip with river cruise", "Phi Phi and James Bond Island tours by boat"],
     exclusions: ["International flights from India", "Lunch and dinner not listed in the itinerary", "Travel insurance", gstTcs, end],
     hotels: [
       hotel("gt-3a", "Sukhumvit Stay", 3, "Bangkok", 3, ["Wi-Fi", "Breakfast", "Near the BTS"], "/images/bangkok-2.jpg"),

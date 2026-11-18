@@ -37,8 +37,8 @@ const visa = `<p>Most Indian travellers ask us the same question before they boo
 </ul>
 <h2>The digital arrival card</h2>
 <p>Thailand asks all visitors to fill in a digital arrival card online before they land. It takes about 10 minutes and is free. Use only the official website, and ignore any agent who asks you for money to do it.</p>
-<h2>If you need a visa on arrival</h2>
-<p>Lines can be long at the airport, and the fee is paid in cash in Thai baht, so carry the exact amount. If you are unsure, apply for an e-visa from home. It costs a little more in paperwork but saves time at the counter.</p>
+<h2>If you need a visa on arrival or an e-visa</h2>
+<p>Lines can be long at the airport, and the fee is paid in cash in Thai baht, so carry the exact amount. If you are unsure, apply for an e-visa from home before you fly. It takes some paperwork, but it saves time at the airport counter.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li>Travelling on a passport with less than 6 months left.</li>
@@ -47,7 +47,7 @@ const visa = `<p>Most Indian travellers ask us the same question before they boo
 <li>Carrying only a card and no baht or rupee cash for emergencies.</li>
 </ul>
 <h2>At the immigration counter</h2>
-<p>Stay calm and keep your papers in one folder. Officers usually ask how long you are staying, where you are staying and whether you have a return ticket. Answer briefly and show the page. Most travellers are through in a few minutes, but queues in the morning arrival banks can be long, so avoid booking a tight connection on the same day.</p>
+<p>Stay calm and keep your papers in one folder. Officers usually ask how long you are staying, where you are staying and whether you have a return ticket. Answer briefly and show the document they ask for. Most travellers are through in a few minutes, but queues in the morning arrival banks can be long, so avoid booking a tight connection on the same day.</p>
 <h2>Where to check</h2>
 <p>The official sources are the Thai e-visa website at <a href="https://www.thaievisa.go.th">thaievisa.go.th</a> and the Thai embassy in New Delhi. Check them 2 weeks before you travel, because rules can change in that time.</p>
 <p>When you book a package with us, we send you a plain checklist for your dates. If you are still unsure about your case, <a href="/contact">write to us</a> and we will point you to the right office. You can also read about our <a href="/packages/bangkok-pattaya-5d4n">Bangkok and Pattaya package</a>, a good first trip for families.</p>`
@@ -59,13 +59,13 @@ const food = `<p>Bangkok is easier for vegetarians than most people expect, but 
 <li>"Mai sai nam pla" means no fish sauce.</li>
 <li>"Mai sai nam man hoi" means no oyster sauce.</li>
 </ul>
-<p>Look for yellow flags with red Thai letters, which mark jay food stalls. Jay food is strict vegan food, made without meat, eggs, dairy, onion or garlic, so it suits Jain travellers well.</p>
+<p>Look for yellow flags with red Thai letters, which mark jay food stalls. Jay food is strict vegan food, made without meat, eggs or dairy, and usually without onion or garlic. It suits many Jain travellers, but ask about root vegetables such as potato and carrot, which are often used.</p>
 <h2>Where to eat</h2>
 <ul>
-<li>Chinatown on Yaowarat Road: jay stalls are everywhere in the first week of the Vegetarian Festival, held every year around October.</li>
-<li>Near Wat Pho: several small Veg cafes serve pad thai and green curry without egg or fish sauce.</li>
-<li>Sukhumvit: Indian restaurants around Soi 11 and Soi 4 serve full thalis, with Jain options if you ask.</li>
-<li>Mall food courts: most have a Veg counter, and the staff speak enough English to follow a clear request.</li>
+<li>Chinatown on Yaowarat Road: jay stalls fill the street during the Vegetarian Festival, held every year around October.</li>
+<li>Near Wat Pho: some small Veg cafes can make pad thai and green curry without egg or fish sauce.</li>
+<li>Sukhumvit: Indian restaurants around Soi 11 and Soi 4 serve full thalis, and some can cook Jain dishes if you ask.</li>
+<li>Mall food courts: many have a Veg counter, and a clear request usually works.</li>
 </ul>
 <h2>Dishes that are usually safe</h2>
 <ul>
@@ -75,9 +75,9 @@ const food = `<p>Bangkok is easier for vegetarians than most people expect, but 
 <li>Fresh fruit, coconut water and fruit shakes without milk.</li>
 </ul>
 <h2>Jain food in Bangkok</h2>
-<p>Jain meals are harder, because onion, garlic and root vegetables are in most sauces. Tell us when you book and we will plan your lunches at restaurants that already know how to cook without them. For tour days, we carry a Jain meal box if the stop has no suitable place to eat.</p>
+<p>Jain meals are harder, because onion, garlic and root vegetables are in most sauces. Tell us when you book and we will plan your lunches at restaurants that already know how to cook without them. For tour days, tell us and we will plan meals around it.</p>
 <h2>A simple day of eating</h2>
-<p>For breakfast, most hotels will make you fruit, toast and a plain omelette-free plate if you ask the night before. Lunch can be a jay noodle soup or a Veg curry with rice near the temples. For dinner, take a short ride to Sukhumvit for a proper Indian meal, then walk it off with a mango sticky rice from a street cart.</p>
+<p>For breakfast, most hotels will make you fruit, toast and an egg-free plate if you ask the night before. Lunch can be a jay noodle soup or a Veg curry with rice near the temples. For dinner, take a short ride to Sukhumvit for a proper Indian meal, then walk it off with a mango sticky rice from a street cart.</p>
 <h2>Small tips for the road</h2>
 <ul>
 <li>Carry a card with your diet written in Thai. We give you one on request.</li>

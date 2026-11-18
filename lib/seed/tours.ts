@@ -10,7 +10,7 @@ export const seedTours: DayTour[] = [
     id: "phi-phi", title: "Phi Phi Island boat trip", location: "Phuket", duration: "Full day (approx. 9 hrs)", timing: "7:30 AM to 5:00 PM",
     description: "A full day by speedboat to Maya Bay, Pileh Lagoon and Viking Cave, with time to swim and snorkel in clear water. Lunch is on Phi Phi Don, and we can arrange Veg and Jain meals if you tell us when you book.",
     images: ["/images/phi-phi-1.jpg", "/images/phi-phi-2.jpg", "/images/phi-phi-3.jpg"], price: 4200, discountPrice: 3499, childPrice: 2800, badge: "🔥 Popular",
-    inclusions: [pickup, "1 speedboat with life jackets for every guest", "Snorkel mask and fins", "National park fee", "Lunch on Phi Phi Don (Veg and Jain on request)", "Fruit and drinking water"],
+    inclusions: [pickup, "Speedboat transfers, life jacket for every guest", "Snorkel mask and fins", "National park fee", "Lunch on Phi Phi Don (Veg and Jain on request)", "Fruit and drinking water"],
     exclusions: skip, published: true,
     stops: [
       p("Maya Bay", 7.6781, 98.7653, "The cliff-wrapped bay from the film The Beach. Boats stop at the pier, and you walk a short path to the sand.", ["Walk the beach", "Photos from the pier", "Look for blacktip reef sharks in the shallows"], ["/images/phi-phi-1.jpg"], "45 min"),
@@ -35,7 +35,7 @@ export const seedTours: DayTour[] = [
     description: "Hop between Koh Poda, Chicken Island, Tup Island and Phra Nang Cave Beach. At low tide you can walk across the sandbar. A good first day in Krabi, and easy with children.",
     images: ["/images/krabi-2.jpg", "/images/krabi-1.jpg", "/images/krabi-3.jpg"], price: 2800, discountPrice: 2299, childPrice: 2100,
     inclusions: [pickup, "1 long-tail boat for your group", "Snorkel mask and fins", "Lunch on the beach (Veg and Jain on request)", "Fruit and drinking water"],
-    exclusions: ["National park fee (about ₹800 per person)", ...skip], published: true,
+    exclusions: ["National park fee (about 400 baht per person)", ...skip], published: true,
     stops: [
       p("Koh Poda", 7.9806, 98.8396, "A white-sand island with shallow turquoise water. Lunch is served under the trees.", ["Swim and snorkel", "Beach lunch", "Walk the sand"], ["/images/krabi-2.jpg"], "2 hrs"),
       p("Chicken Island", 7.9553, 98.8486, "Named for the rock that looks like a chicken's head. The reef around it is full of small fish.", ["Snorkel the reef", "Photos from the boat"], ["/images/krabi-1.jpg"], "45 min"),
