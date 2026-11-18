@@ -8,9 +8,9 @@ const skip = ["Flights and hotel stay", "Personal shopping and tips", "Anything 
 export const seedTours: DayTour[] = [
   {
     id: "phi-phi", title: "Phi Phi Island boat trip", location: "Phuket", duration: "Full day (approx. 9 hrs)", timing: "7:30 AM to 5:00 PM",
-    description: "A full day by speedboat to Maya Bay, Pileh Lagoon and Viking Cave, with time to swim and snorkel in clear water. Lunch is on Phi Phi Don, and we can arrange Veg and Jain meals if you tell us when you book.",
+    description: "A full day by speedboat to Maya Bay, Pileh Lagoon and Viking Cave, with time to swim and snorkel in clear water. Lunch is on Phi Phi Don, and you can tell us your food needs when you book and we will do our best to arrange them.",
     images: ["/images/phi-phi-1.jpg", "/images/phi-phi-2.jpg", "/images/phi-phi-3.jpg"], price: 4200, discountPrice: 3499, childPrice: 2800, badge: "🔥 Popular",
-    inclusions: [pickup, "Speedboat transfers, life jacket for every guest", "Snorkel mask and fins", "National park fee", "Lunch on Phi Phi Don (Veg and Jain on request)", "Fruit and drinking water"],
+    inclusions: [pickup, "Speedboat transfers, a life jacket for every guest", "Snorkel mask and fins", "National park fee", "Lunch on Phi Phi Don (Veg and Jain on request)", "Fruit and drinking water"],
     exclusions: skip, published: true,
     stops: [
       p("Maya Bay", 7.6781, 98.7653, "The cliff-wrapped bay from the film The Beach. Boats stop at the pier, and you walk a short path to the sand.", ["Walk the beach", "Photos from the pier", "Look for blacktip reef sharks in the shallows"], ["/images/phi-phi-1.jpg"], "45 min"),
