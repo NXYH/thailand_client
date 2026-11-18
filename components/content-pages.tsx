@@ -89,7 +89,7 @@ const contactFaq: [string, string][] = [
 
 export function ContactPage() {
   const c = contact.use()
-  const hi = (what: string) => `Hi! I'd like to ask about ${what} in Thailand.`
+  const hi = (what: string) => `Hi, I'd like to ask about ${what} in Thailand.`
   return (
     <main className={wrap}>
       <SectionHeading eyebrow="Contact" title="Talk To Us" sub={`We are here ${c.hours}.`} />

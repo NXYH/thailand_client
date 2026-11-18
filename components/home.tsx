@@ -43,7 +43,7 @@ export function Home() {
     [c.stats.rating, "Average rating", (n: number) => `${n} / 5`],
     [c.stats.years, "Years running", (n: number) => `${n}`],
   ] as const
-  const shownWhy = why.filter(([n]) => n !== null)
+  const shownWhy = why.filter(([n]) => n) // hides null and 0
 
   return (
     <main>
@@ -53,8 +53,11 @@ export function Home() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/15 to-black/45" />
         <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-white to-transparent" />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-28 pb-10 sm:px-6">
-          <h1 className="max-w-4xl font-display text-6xl leading-none tracking-wide drop-shadow-md sm:text-8xl">Thailand, sorted for you</h1>
-          <p className="mt-3 max-w-xl text-lg drop-shadow">Day tours, holiday packages and private cars, priced in rupees</p>
+          <div className="relative">
+            <div className="absolute -inset-x-8 -inset-y-6 rounded-[3rem] bg-black/55 blur-2xl" aria-hidden />
+            <h1 className="relative max-w-4xl font-display text-6xl leading-none tracking-wide drop-shadow-md sm:text-8xl">Thailand, sorted for you</h1>
+            <p className="relative mt-3 max-w-xl text-lg font-medium drop-shadow-lg">Day tours, holiday packages and private cars, priced in rupees</p>
+          </div>
           <div className="mt-8 grid gap-3 md:grid-cols-3">
             {tiles.map(({ href, icon: Icon, title, sub }) => (
               <Link key={href} href={href} className="group flex items-center gap-4 rounded-2xl border bg-white p-4 text-foreground shadow-lg transition-all hover:-translate-y-1">
