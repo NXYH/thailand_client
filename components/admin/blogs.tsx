@@ -95,6 +95,11 @@ export function BlogsAdmin() {
       subtitle={(b) => `${b.category} · ${b.date}`}
       image={(b) => b.cover}
       blank={() => ({ id: newId(), slug: "", title: "", category: "", cover: "", excerpt: "", html: "", date: today(), related: [], published: false })}
+      copy={(b) => {
+        let slug = `${b.slug}-copy`
+        for (let n = 2; items.some((x) => x.slug === slug); n++) slug = `${b.slug}-copy-${n}`
+        return { ...b, slug }
+      }}
       editor={(item, save, cancel) => <Editor item={item} save={save} cancel={cancel} />}
     />
   )

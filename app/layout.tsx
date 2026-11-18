@@ -9,7 +9,7 @@ const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700
 const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-bebas" })
 
 export const metadata: Metadata = {
-  description: "Pick Thailand day tours for Indian travellers, with prices in rupees and help planning your trip.",
+  description: "Thailand day tours, holiday packages and private cars with driver for Indian travellers, priced in rupees, with help planning your trip on WhatsApp.",
 }
 
 export const viewport: Viewport = { themeColor: "#ffffff" }
