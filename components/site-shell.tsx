@@ -7,6 +7,7 @@ import { useEffect, useState } from "react"
 
 import { Wordmark } from "@/components/brand"
 import { Footer } from "@/components/footer"
+import { TripSheet } from "@/components/trip-sheet"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { whatsappUrl } from "@/lib/quote"
@@ -22,6 +23,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const counts: Record<string, number> = { "/tours": tours.use().length, "/packages": packages.use().length, "/fleet": fleet.use().length }
   const path = usePathname()
   const [open, setOpen] = useState(false)
+  const [trip, setTrip] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const clear = path === "/" && !scrolled // transparent over the hero
 
@@ -54,11 +56,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            {/* Task 6 mounts TripSheet */}
-            <Link href="/tours#trip" aria-label={`My trip, ${count} ${count === 1 ? "tour" : "tours"}`} className="relative grid size-10 place-items-center rounded-full hover:bg-black/5">
+            <button type="button" onClick={() => setTrip(true)} aria-label={`My trip, ${count} ${count === 1 ? "tour" : "tours"}`} className="relative grid size-10 place-items-center rounded-full hover:bg-black/5">
               <ShoppingCart className="size-5" />
               {count > 0 && <span className="absolute top-0 right-0 grid size-5 place-items-center rounded-full bg-primary text-xs font-medium text-primary-foreground">{count}</span>}
-            </Link>
+            </button>
             <Link href="/contact" className={cn("hidden h-9 items-center rounded-lg border px-4 text-sm font-medium transition-colors sm:inline-flex", clear ? "border-white text-white hover:bg-white hover:text-primary" : "border-primary text-primary hover:bg-primary hover:text-white")}>
               Contact
             </Link>
@@ -97,6 +98,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </SheetContent>
       </Sheet>
 
+      <TripSheet open={trip} onOpenChange={setTrip} />
       {children}
       <Footer />
 

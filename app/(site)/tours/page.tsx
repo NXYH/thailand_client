@@ -1,5 +1,5 @@
-import { Stub } from "@/components/kit"
+import { TourList } from "@/components/tours"
 
 export default function Page() {
-  return <Stub name="Tours" />
+  return <TourList />
 }
