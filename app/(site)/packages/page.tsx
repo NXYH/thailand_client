@@ -1,5 +1,5 @@
-import { Stub } from "@/components/kit"
+import { PackagesList } from "@/components/packages"
 
 export default function Page() {
-  return <Stub name="Packages" />
+  return <PackagesList />
 }

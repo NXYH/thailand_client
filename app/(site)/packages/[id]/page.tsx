@@ -1,5 +1,6 @@
-import { Stub } from "@/components/kit"
+import { PackageDetail } from "@/components/packages"
 
-export default function Page() {
-  return <Stub name="Package" />
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  return <PackageDetail id={id} />
 }
