@@ -17,9 +17,11 @@ const pin = (n: number, on: boolean) =>
 
 function Fit({ pts }: { pts: [number, number][] }) {
   const map = useMap()
+  const key = JSON.stringify(pts) // refit only when the point set changes, not on every render
   useEffect(() => {
-    if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 14 })
-  }, [map, pts])
+    const p = JSON.parse(key) as [number, number][]
+    if (p.length) map.fitBounds(L.latLngBounds(p), { padding: [40, 40], maxZoom: 14 })
+  }, [map, key])
   return null
 }
 

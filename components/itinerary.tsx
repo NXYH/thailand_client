@@ -13,6 +13,7 @@ export type Stop = { label: string; title: string; place: Place; chips?: { icon:
 const ICONS = { clock: Clock, meal: Utensils, bed: BedDouble }
 
 function RouteStrip({ names }: { names: string[] }) {
+  if (!names.length) return null
   const rows: string[][] = []
   for (let i = 0; i < names.length; i += 3) rows.push(names.slice(i, i + 3))
   const dot = <span className="relative z-10 size-3.5 rounded-full border-2 border-white bg-primary shadow ring-1 ring-primary" />
@@ -26,7 +27,7 @@ function RouteStrip({ names }: { names: string[] }) {
             <div key={r} className={cn("relative flex h-[72px]", rev && "flex-row-reverse")}>
               {row.length > 1 && <div className={cn("absolute top-[7px] h-0.5 bg-primary/60", rev ? "right-[16.67%]" : "left-[16.67%]")} style={{ width: `${(row.length - 1) * 33.33}%` }} />}
               {r < rows.length - 1 && (
-                <div className={cn("absolute top-[7px] h-[72px] w-[8.33%] border-2 border-primary/60", rev ? "left-[16.67%] rounded-l-2xl border-r-0" : "left-[83.33%] rounded-r-2xl border-l-0")} />
+                <div className={cn("absolute top-[7px] h-[72px] w-[8.33%] border-2 border-primary/60", rev ? "left-[8.33%] rounded-l-2xl border-r-0" : "left-[83.33%] rounded-r-2xl border-l-0")} />
               )}
               {row.map((n, i) => (
                 <div key={i} className="flex w-1/3 flex-col items-center gap-1.5 px-1 text-center">
@@ -89,6 +90,11 @@ function Body({ stop }: { stop: Stop }) {
 }
 
 export function Itinerary({ stops }: { stops: Stop[] }) {
+  if (!stops.length) return <p className="text-muted-foreground">Itinerary coming soon.</p>
+  return <Timeline stops={stops} />
+}
+
+function Timeline({ stops }: { stops: Stop[] }) {
   const [open, setOpen] = useState<number | null>(0)
   const rows = useRef<(HTMLLIElement | null)[]>([])
   // Map points: every place (or the stop's own place), numbered by the top-level row.
@@ -96,7 +102,7 @@ export function Itinerary({ stops }: { stops: Stop[] }) {
 
   const pick = (n: number) => {
     setOpen(n - 1)
-    requestAnimationFrame(() => rows.current[n - 1]?.scrollIntoView({ behavior: "smooth", block: "center" }))
+    requestAnimationFrame(() => rows.current[n - 1]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }))
   }
 
   return (
