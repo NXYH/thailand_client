@@ -38,7 +38,7 @@ const visa = `<p>Most Indian travellers ask us the same question before they boo
 <h2>The digital arrival card</h2>
 <p>Thailand asks all visitors to fill in a digital arrival card online before they land. It takes about 10 minutes and is free. Use only the official website, and ignore any agent who asks you for money to do it.</p>
 <h2>If you need a visa on arrival or an e-visa</h2>
-<p>Lines can be long at the airport, and the fee is paid in cash in Thai baht, so carry the exact amount. If you are unsure, apply for an e-visa from home before you fly. It takes some paperwork, but it saves time at the airport counter.</p>
+<p>Lines can be long at the airport. The visa on arrival fee is paid in cash in Thai baht, so carry the exact amount. An e-visa is paid online, so this does not apply. If you are unsure, apply for an e-visa from home before you fly. It takes some paperwork, but it saves time at the airport counter.</p>
 <h2>Common mistakes</h2>
 <ul>
 <li>Travelling on a passport with less than 6 months left.</li>
@@ -67,20 +67,20 @@ const food = `<p>Bangkok is easier for vegetarians than most people expect, but 
 <li>Sukhumvit: Indian restaurants around Soi 11 and Soi 4 serve full thalis, and some can cook Jain dishes if you ask.</li>
 <li>Mall food courts: many have a Veg counter, and a clear request usually works.</li>
 </ul>
-<h2>Dishes that are usually safe</h2>
+<h2>What to order, and what to ask</h2>
 <ul>
-<li>Pad thai with tofu, no egg and no fish sauce.</li>
-<li>Green or red curry made with coconut milk, if the paste is vegetable.</li>
-<li>Mango sticky rice, at almost every market.</li>
+<li>Pad thai with tofu. Ask for jay, or for no egg, no dried shrimp and no fish sauce, as these are in the usual recipe.</li>
+<li>Curries are a risk, because most curry pastes contain shrimp paste. Order one only if the cook confirms a jay paste with no shrimp paste and no fish sauce.</li>
+<li>Mango sticky rice, found at most markets. Ask that the coconut cream has no egg added.</li>
 <li>Fresh fruit, coconut water and fruit shakes without milk.</li>
 </ul>
 <h2>Jain food in Bangkok</h2>
-<p>Jain meals are harder, because onion, garlic and root vegetables are in most sauces. Tell us when you book and we will plan your lunches at restaurants that already know how to cook without them. For tour days, tell us and we will plan meals around it.</p>
+<p>Jain meals are harder, because onion, garlic and root vegetables are in most sauces. Tell us your food needs when you book and we will do our best to arrange them. For tour days, tell us and we will try to plan meals around it.</p>
 <h2>A simple day of eating</h2>
 <p>For breakfast, most hotels will make you fruit, toast and an egg-free plate if you ask the night before. Lunch can be a jay noodle soup or a Veg curry with rice near the temples. For dinner, take a short ride to Sukhumvit for a proper Indian meal, then walk it off with a mango sticky rice from a street cart.</p>
 <h2>Small tips for the road</h2>
 <ul>
-<li>Carry a card with your diet written in Thai. We give you one on request.</li>
+<li>Carry a card with your diet written in Thai. Ask us on request and we will help with the wording.</li>
 <li>Ask for food to be cooked in a clean pan. Stalls often share a wok.</li>
 <li>Pack dry snacks for boat days and early starts.</li>
 </ul>
