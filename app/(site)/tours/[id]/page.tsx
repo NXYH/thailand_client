@@ -1,5 +1,5 @@
-import { Stub } from "@/components/kit"
+import { TourDetail } from "@/components/tours"
 
-export default function Page() {
-  return <Stub name="Tour" />
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  return <TourDetail id={(await params).id} />
 }
