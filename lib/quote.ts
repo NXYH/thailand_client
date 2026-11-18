@@ -69,7 +69,7 @@ const day = (d: string) =>
 
 const line = (label: string, v: string | number) => (v === "" ? [] : [`*${label}:* ${v}`])
 const PLURAL: Record<Age, string> = { adult: "Adults", child: "Children", toddler: "Toddlers", infant: "Infants" }
-const times = (n: number, price: number) => `${n} × ${rupees(price)}`
+const times = (n: number, price: number) => (price ? `${n} × ${rupees(price)}` : `${n} (free)`)
 const NOTE = "_Estimate only, we'll confirm your final quote on WhatsApp._"
 
 export function tourMessage(ts: DayTour[], f: TourForm) {

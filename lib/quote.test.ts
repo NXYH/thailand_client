@@ -73,7 +73,7 @@ test("messages", () => {
   for (const s of ["2 × ₹3,499 + 1 × ₹2,000 = ₹8,998", "2 × ₹1,500 + 1 × ₹1,500 = ₹4,500", "Estimated total: ₹13,498"]) assert.ok(tm2.includes(s), s)
   assert.ok(tourMessage([tour], { ...tf, children: 0 }).includes("   2 × ₹3,499 = ₹6,998"))
   const pm = packageMessage({ ...pkg, addons: [perPerson] } as Package, { ...pf, stars: 5, addons: ["a1"] })
-  for (const s of ["5★", "*Duration:* 5D / 4N", "Adults: 2 × ₹45,000", "Children: 1 × ₹30,000", "Infants: 1 × ₹0", "Estimated total: ₹1,34,800", "- Parasail: ₹4,800"]) assert.ok(pm.includes(s), s)
+  for (const s of ["5★", "*Duration:* 5D / 4N", "Adults: 2 × ₹45,000", "Children: 1 × ₹30,000", "Infants: 1 (free)", "Estimated total: ₹1,34,800", "- Parasail: ₹4,800"]) assert.ok(pm.includes(s), s)
   const pm2 = packageMessage({ ...pkg, addons: [perPerson, perBooking] } as Package, { ...pf, addons: ["a1", "a2"] })
   const addonLines = pm2.split("\n").filter((l) => l.startsWith("- "))
   assert.equal(addonLines.length, 2)
