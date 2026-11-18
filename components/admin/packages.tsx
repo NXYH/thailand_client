@@ -219,7 +219,7 @@ export function PackagesAdmin() {
       items={items}
       onChange={(next) => packages.set(next)}
       title={(p) => p.title}
-      subtitle={(p) => `${p.days.length} days · ${p.tiers.length} tiers`}
+      subtitle={(p) => `${p.days.length} days · ${p.tiers.length} ${p.tiers.length === 1 ? "tier" : "tiers"}`}
       image={(p) => p.images[0]}
       blank={() => ({ id: newId(), title: "", days: [], nights: 0, themes: [], description: "", images: [], flightIncluded: false, tiers: [], inclusions: [], exclusions: [], hotels: [], addons: [], paymentPolicy: "", published: true })}
       editor={(item, save, cancel) => <Editor item={item} save={save} cancel={cancel} />}

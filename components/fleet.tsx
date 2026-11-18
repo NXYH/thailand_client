@@ -72,7 +72,7 @@ export function FleetBrowser() {
 
       <div>
         <p className="mb-4 min-h-6 font-medium" aria-live="polite">
-          {form.people >= 1 && `${shown.length} ${shown.length === 1 ? "vehicle fits" : "vehicles fit"} ${form.people} ${form.people === 1 ? "person" : "people"}`}
+          {form.people >= 1 && shown.length > 0 && `${shown.length} ${shown.length === 1 ? "vehicle fits" : "vehicles fit"} ${form.people} ${form.people === 1 ? "person" : "people"}`}
         </p>
         {shown.length === 0 ? (
           <div className="rounded-2xl border bg-muted/40 p-8 text-center">
@@ -82,7 +82,7 @@ export function FleetBrowser() {
               href={whatsappUrl(wa, `Hi, I need vehicles for a group of ${form.people} people.`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center rounded-lg bg-[#128c4a] px-5 font-medium text-white hover:bg-[#0f7a40]"
+              className="inline-flex h-11 items-center rounded-lg bg-[#0f7a40] px-5 font-medium text-white hover:bg-[#0d6b38]"
             >
               Message us
             </a>

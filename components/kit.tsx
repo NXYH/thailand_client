@@ -63,7 +63,7 @@ export function WhatsAppButton({ phone, text, label = "Enquire", variant = "outl
       onClick={open}
       className={
         variant === "solid"
-          ? "border-transparent bg-[#128c4a] text-white hover:bg-[#0f7a40]"
+          ? "border-transparent bg-[#0f7a40] text-white hover:bg-[#0d6b38]"
           : "border-leaf text-[#0f7a40] hover:bg-leaf/10 hover:text-[#0f7a40]"
       }
     >

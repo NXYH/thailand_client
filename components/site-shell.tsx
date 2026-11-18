@@ -95,7 +95,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <p className="leading-tight"><span className="block font-semibold">Planning a trip?</span><span className="text-sm text-muted-foreground">We&apos;d love to help</span></p>
             <div className="flex gap-2">
               {c.phone.trim() && <a href={tel} aria-label="Call us" className="grid size-11 place-items-center rounded-full bg-primary/10 text-primary"><Phone className="size-5" /></a>}
-              <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp us" className="grid size-11 place-items-center rounded-full bg-[#128c4a] text-white"><MessageCircle className="size-5" /></a>
+              <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp us" className="grid size-11 place-items-center rounded-full bg-[#0f7a40] text-white"><MessageCircle className="size-5" /></a>
             </div>
           </div>
         </SheetContent>
@@ -110,7 +110,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <a href={wa} target="_blank" rel="noopener noreferrer" className="pointer-events-auto flex items-center gap-3 rounded-full bg-white py-2 pr-2 pl-5 shadow-lg ring-1 ring-black/5">
             <span className="text-sm"><b className="font-semibold">Planning a trip?</b> <span className="text-muted-foreground">We&apos;d love to help</span></span>
-            <span className="grid size-10 place-items-center rounded-full bg-[#128c4a] text-white"><MessageCircle className="size-5" /></span>
+            <span className="grid size-10 place-items-center rounded-full bg-[#0f7a40] text-white"><MessageCircle className="size-5" /></span>
           </a>
         </div>
       )}
