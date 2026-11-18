@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
-  addonCost, durationLabel, fitsGroup, fleetMessage, fromPrice, packageMessage, packageTotal,
+  addonCost, durationLabel, cheapestTier, fitsGroup, fleetMessage, fromPrice, packageMessage, packageTotal,
   rupees, tourMessage, tourTotal, validateFleet, validatePackage, validEmail, whatsappUrl,
   type FleetForm, type PackageForm, type TourForm,
 } from "./quote.ts"
@@ -44,6 +44,9 @@ test("package total, add-ons and from price", () => {
   assert.equal(packageTotal({ ...pkg, addons: [perBooking] } as Package, { ...pf, addons: ["a2"] }), 84000 + 2500)
   assert.equal(fromPrice(pkg), 28000)
   assert.equal(fromPrice({ ...pkg, tiers: [] }), 0)
+  assert.deepEqual(cheapestTier(pkg), { price: 30000, discountPrice: 28000 })
+  assert.deepEqual(cheapestTier({ ...pkg, tiers: [pkg.tiers[1]!, pkg.tiers[0]!] }), { price: 30000, discountPrice: 28000 })
+  assert.deepEqual(cheapestTier({ ...pkg, tiers: [] }), { price: 0, discountPrice: null })
 })
 
 test("fitsGroup", () => {
@@ -66,8 +69,15 @@ test("messages", () => {
   const tm = tourMessage([tour], tf)
   for (const s of ["*Name:* Priya", "1 December 2026", "Estimated total: ₹", "Estimate only"]) assert.ok(tm.includes(s), s)
   assert.doesNotMatch(tm, /Pickup|Notes/)
+  const tm2 = tourMessage([{ ...tour, childPrice: 2000 }, { ...tour, title: "Krabi", price: 1500, discountPrice: null }], tf)
+  for (const s of ["2 × ₹3,499 + 1 × ₹2,000 = ₹8,998", "2 × ₹1,500 + 1 × ₹1,500 = ₹4,500", "Estimated total: ₹13,498"]) assert.ok(tm2.includes(s), s)
+  assert.ok(tourMessage([tour], { ...tf, children: 0 }).includes("   2 × ₹3,499 = ₹6,998"))
   const pm = packageMessage({ ...pkg, addons: [perPerson] } as Package, { ...pf, stars: 5, addons: ["a1"] })
-  for (const s of ["5★", "Adults: 2", "Estimated total: ₹1,34,800", "Parasail"]) assert.ok(pm.includes(s), s)
+  for (const s of ["5★", "*Duration:* 5D / 4N", "Adults: 2 × ₹45,000", "Children: 1 × ₹30,000", "Infants: 1 × ₹0", "Estimated total: ₹1,34,800", "- Parasail: ₹4,800"]) assert.ok(pm.includes(s), s)
+  const pm2 = packageMessage({ ...pkg, addons: [perPerson, perBooking] } as Package, { ...pf, addons: ["a1", "a2"] })
+  const addonLines = pm2.split("\n").filter((l) => l.startsWith("- "))
+  assert.equal(addonLines.length, 2)
+  for (const l of addonLines) assert.match(l, /^- .+: ₹[\d,]+$/)
   assert.doesNotMatch(packageMessage(pkg, { ...pf, counts: { ...counts, infant: 0 } }), /Infants/)
   const fm = fleetMessage(vs[0]!, { ...who, people: 5, boarding: "Hotel", dropoff: "Airport", days: 3, date: "" })
   for (const s of ["Van 4", "*People:* 5", "*Boarding:*", "*Drop-off:*", "*Days:* 3"]) assert.ok(fm.includes(s), s)
