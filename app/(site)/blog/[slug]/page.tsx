@@ -1,5 +1,5 @@
-import { Stub } from "@/components/kit"
+import { BlogPost } from "@/components/blog"
 
-export default function Page() {
-  return <Stub name="Blog post" />
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  return <BlogPost slug={(await params).slug} />
 }

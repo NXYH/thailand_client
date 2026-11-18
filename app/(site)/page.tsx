@@ -1,5 +1,5 @@
-import { Stub } from "@/components/kit"
+import { Home } from "@/components/home"
 
 export default function Page() {
-  return <Stub name="Home" />
+  return <Home />
 }

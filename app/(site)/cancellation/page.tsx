@@ -1,5 +1,5 @@
-import { Stub } from "@/components/kit"
+import { Policy } from "@/components/content-pages"
 
 export default function Page() {
-  return <Stub name="Cancellation" />
+  return <Policy which="cancellation" />
 }

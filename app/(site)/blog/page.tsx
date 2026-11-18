@@ -1,5 +1,5 @@
-import { Stub } from "@/components/kit"
+import { BlogList } from "@/components/blog"
 
 export default function Page() {
-  return <Stub name="Blog" />
+  return <BlogList />
 }
