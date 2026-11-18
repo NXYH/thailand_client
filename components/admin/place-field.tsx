@@ -17,7 +17,7 @@ const located = (p: Place) => !(p.lat === 0 && p.lng === 0)
 function Lookup({ onPick }: { onPick: (name: string, lat: number, lng: number) => void }) {
   const uid = useId()
   const [q, setQ] = useState("")
-  const [hits, setHits] = useState<Found[] | null>(null)
+  const [hits, setHits] = useState<{ q: string; r: Found[] } | null>(null)
   const [busy, setBusy] = useState(false)
   const [paste, setPaste] = useState("")
   const [bad, setBad] = useState(false)
@@ -29,12 +29,13 @@ function Lookup({ onPick }: { onPick: (name: string, lat: number, lng: number) =
     const t = setTimeout(async () => {
       setBusy(true)
       const r = await searchPlaces(q)
-      if (!stale) { setHits(r); setBusy(false) }
+      if (!stale) { setHits({ q, r }); setBusy(false) }
     }, 600)
     return () => { stale = true; clearTimeout(t) }
   }, [q])
 
-  const shownHits = q.trim().length >= 3 ? hits : null
+  const active = q.trim().length >= 3
+  const shownHits = active && hits?.q === q ? hits.r : null
   const applyPaste = () => {
     const c = parseCoords(paste)
     if (!c) return setBad(true)
@@ -47,8 +48,8 @@ function Lookup({ onPick }: { onPick: (name: string, lat: number, lng: number) =
       <div className="grid gap-1.5">
         <label htmlFor={`${uid}-s`} className="flex items-center gap-1.5 text-sm font-medium"><Search className="size-4" /> Search for the place</label>
         <Input id={`${uid}-s`} value={q} placeholder="e.g. Wat Arun, Bangkok" onChange={(e) => setQ(e.target.value)} />
-        {busy && <p className="text-xs text-muted-foreground">Searching…</p>}
-        {!busy && shownHits && shownHits.length === 0 && <p className="text-xs text-muted-foreground">No match, or search is unavailable. Paste coordinates below instead.</p>}
+        {busy && active && <p className="text-xs text-muted-foreground">Searching…</p>}
+        {!(busy && active) && shownHits && shownHits.length === 0 && <p className="text-xs text-muted-foreground">No match, or search is unavailable. Paste coordinates below instead.</p>}
         {shownHits && shownHits.length > 0 && (
           <ul className="grid gap-1">
             {shownHits.map((h, i) => (

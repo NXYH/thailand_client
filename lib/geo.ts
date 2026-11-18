@@ -6,9 +6,10 @@ let last = 0
 export async function searchPlaces(q: string): Promise<Found[]> {
   if (!q.trim()) return []
   try {
-    const wait = last + 1000 - Date.now()
+    // Reserve the slot before awaiting so concurrent calls queue 1s apart.
+    const wait = Math.max(last + 1000 - Date.now(), 0)
+    last = Date.now() + wait
     if (wait > 0) await new Promise((r) => setTimeout(r, wait))
-    last = Date.now()
     const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=th&q=${encodeURIComponent(q)}`)
     if (!res.ok) return []
     const rows = (await res.json()) as { display_name: string; lat: string; lon: string }[]

@@ -71,6 +71,8 @@ function Editor({ item, save, cancel }: { item: Package; save: (p: Package) => v
   const badSale = p.tiers.some((t) => AGES.some(({ key }) => { const a = t.prices[key]; return a.discountPrice !== null && !(a.discountPrice > 0 && a.discountPrice < a.price) }))
   if (badSale) errors.push("A sale price must be above 0 and below its normal price (Pricing tab).")
 
+  for (const h of p.hotels) if (!p.tiers.some((t) => t.stars === h.stars)) errors.push(`Hotel ${h.name || "(unnamed)"} is ${h.stars}★ but there's no ${h.stars}★ tier (Hotels and Pricing tabs).`)
+
   const fix = (i: number, x: Partial<Day>) => set({ days: p.days.map((d, j) => (j === i ? next(d, { ...d, ...x }) : d)) })
   const freeStars = STARS.filter((s) => !p.tiers.some((t) => t.stars === s))
 
@@ -121,7 +123,7 @@ function Editor({ item, save, cancel }: { item: Package; save: (p: Package) => v
                 <Row key={h.id} list={p.hotels} i={i} title={h.name || "New hotel"} onChange={(hotels) => set({ hotels })}>
                   <TextField label="Hotel name" value={h.name} onChange={(name) => sh({ name })} />
                   <div className="grid gap-4 sm:grid-cols-3">
-                    <Select id={`stars-${h.id}`} label="Stars" value={String(h.stars)} options={["3", "4", "5"]} onChange={(v) => sh({ stars: Number(v) as Stars })} />
+                    <Select id={`stars-${h.id}`} label="Stars" value={String(h.stars)} options={[...new Set([...p.tiers.map((t) => t.stars), h.stars])].sort().map(String)} onChange={(v) => sh({ stars: Number(v) as Stars })} />
                     <TextField label="City" value={h.city} onChange={(city) => sh({ city })} />
                     <NumberField label="Nights" min={1} value={h.nights} onChange={(n) => sh({ nights: n ?? 1 })} />
                   </div>
@@ -130,7 +132,7 @@ function Editor({ item, save, cancel }: { item: Package; save: (p: Package) => v
                 </Row>
               )
             })}
-            <Button type="button" variant="outline" onClick={() => set({ hotels: [...p.hotels, { id: newId(), name: "", stars: 4, city: "", nights: 1, amenities: [], image: "" }] })}><Plus /> Add a hotel</Button>
+            <Button type="button" variant="outline" onClick={() => set({ hotels: [...p.hotels, { id: newId(), name: "", stars: p.tiers[0]?.stars ?? 4, city: "", nights: 1, amenities: [], image: "" }] })}><Plus /> Add a hotel</Button>
           </TabsContent>
 
           <TabsContent value="addons" className="grid gap-4 pt-4">
