@@ -46,7 +46,12 @@ export function RichEditor({ value, onChange }: { value: string; onChange: (html
     const url = window.prompt("Link URL (leave empty to remove)", prev ?? "https://")
     if (url === null) return
     if (!url.trim()) editor.chain().focus().extendMarkRange("link").unsetLink().run()
-    else editor.chain().focus().extendMarkRange("link").setLink({ href: url.trim() }).run()
+    else {
+      let href = url.trim()
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(href)) href = `https://${href}`
+      if (!/^(https?:|mailto:|tel:)/i.test(href)) return void toast.error("Links must start with http, https, mailto or tel.")
+      editor.chain().focus().extendMarkRange("link").setLink({ href }).run()
+    }
   }
   const image = async (f?: File) => {
     if (!f) return

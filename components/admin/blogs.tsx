@@ -14,6 +14,7 @@ import { blogs, fleet, packages, tours } from "@/lib/store"
 import type { Blog, Related } from "@/lib/types"
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+const trimDashes = (s: string) => s.replace(/^-+|-+$/g, "")
 const today = () => new Date().toISOString().slice(0, 10)
 
 function RelatedPicker({ value, onChange }: { value: Related[]; onChange: (v: Related[]) => void }) {
@@ -46,18 +47,21 @@ function Editor({ item, save, cancel }: { item: Blog; save: (b: Blog) => void; c
   // New posts follow the title until the slug is edited by hand.
   const [auto, setAuto] = useState(!item.slug)
   const [tried, setTried] = useState(false)
-  const set = (p: Partial<Blog>) => setB({ ...b, ...p })
+  const [touched, setTouched] = useState(false)
+  const set = (p: Partial<Blog>) => setB((x) => ({ ...x, ...p }))
   const categories = [...new Set(all.map((x) => x.category).filter(Boolean))]
   const errors = {
     title: b.title.trim() ? "" : "Required",
-    slug: !b.slug ? "Required" : all.some((x) => x.id !== b.id && x.slug === b.slug) ? "Another post already uses this slug" : "",
+    slug: !trimDashes(b.slug) ? "Required" : all.some((x) => x.id !== b.id && x.slug === trimDashes(b.slug)) ? "Another post already uses this slug" : "",
   }
-  const show = (k: keyof typeof errors) => (tried || k === "slug" ? errors[k] : "")
+  const show = (k: keyof typeof errors) => (tried || (k === "slug" && (touched || errors.slug !== "Required")) ? errors[k] : "")
   return (
     <Card>
       <CardContent className="grid gap-4">
         <TextField label="Title" value={b.title} error={show("title")} onChange={(title) => set({ title, ...(auto ? { slug: slugify(title) } : {}) })} />
-        <TextField label="Slug" value={b.slug} hint="Used in the post address" error={show("slug")} onChange={(v) => { setAuto(false); set({ slug: slugify(v) }) }} />
+        <div onBlur={() => { setTouched(true); set({ slug: trimDashes(b.slug) }) }}>
+          <TextField label="Slug" value={b.slug} hint="Used in the post address" error={show("slug")} onChange={(v) => { setAuto(false); set({ slug: v.toLowerCase().replace(/[^a-z0-9-]+/g, "-") }) }} />
+        </div>
         <div className="grid gap-1.5">
           <Label htmlFor="blog-category">Category</Label>
           <Input id="blog-category" list="blog-categories" value={b.category} onChange={(e) => set({ category: e.target.value })} />
@@ -73,7 +77,7 @@ function Editor({ item, save, cancel }: { item: Blog; save: (b: Blog) => void; c
         <RelatedPicker value={b.related} onChange={(related) => set({ related })} />
         <Toggle label="Published" checked={b.published} onChange={(published) => set({ published })} />
         <div className="flex gap-2">
-          <Button onClick={() => (Object.values(errors).some(Boolean) ? setTried(true) : save({ ...b, title: b.title.trim() }))}>Save</Button>
+          <Button onClick={() => (Object.values(errors).some(Boolean) ? setTried(true) : save({ ...b, title: b.title.trim(), slug: trimDashes(b.slug) }))}>Save</Button>
           <Button variant="outline" onClick={cancel}>Cancel</Button>
         </div>
       </CardContent>
