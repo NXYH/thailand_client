@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Agent worktrees and the SDD scratch workspace.
+    ".claude/**",
+    ".superpowers/**",
   ]),
 ]);
 
