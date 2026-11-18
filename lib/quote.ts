@@ -1,0 +1,127 @@
+import { AGES, type Addon, type Age, type DayTour, type Package, type Vehicle } from "./types.ts"
+
+export const rupees = (n: number) => "₹" + n.toLocaleString("en-IN")
+export const sale = (p: { price: number; discountPrice: number | null }) => p.discountPrice ?? p.price
+const digits = (s: string) => s.replace(/\D/g, "")
+export const validMobile = (s: string) => /^\+?[\d\s()-]{10,20}$/.test(s) && digits(s).length >= 10
+export const validEmail = (s: string) => s === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)
+// ponytail: no saved number falls back to WhatsApp's contact picker instead of a dead button.
+export const whatsappUrl = (phone: string, text: string) =>
+  `https://wa.me/${digits(phone)}?text=${encodeURIComponent(text)}`
+export const durationLabel = (days: number, nights: number) => `${days}D / ${nights}N`
+
+export type Who = { name: string; mobile: string; email: string }
+export type TourForm = Who & { date: string; adults: number; children: number; pickup: string; notes: string }
+export type PackageForm = Who & { date: string; counts: Record<Age, number>; stars: 3 | 4 | 5; addons: string[]; notes: string }
+export type FleetForm = Who & { people: number; boarding: string; dropoff: string; days: number; date: string }
+export type Errors = Partial<Record<string, string>>
+
+function who(f: Who): Errors {
+  const e: Errors = {}
+  if (!f.name.trim()) e.name = "Enter your name"
+  if (!validMobile(f.mobile)) e.mobile = "Enter a valid mobile number"
+  if (!validEmail(f.email)) e.email = "Enter a valid email"
+  return e
+}
+
+export const validateTour = (f: TourForm): Errors => ({
+  ...who(f),
+  ...(f.adults >= 1 ? {} : { adults: "Add at least one adult" }),
+})
+
+export const validatePackage = (f: PackageForm): Errors => ({
+  ...who(f),
+  ...(f.counts.adult >= 1 ? {} : { adult: "Add at least one adult" }),
+})
+
+export function validateFleet(f: FleetForm): Errors {
+  const e = who(f)
+  if (!(f.people >= 1)) e.people = "Add at least one person"
+  if (!f.boarding.trim()) e.boarding = "Enter a boarding point"
+  if (!f.dropoff.trim()) e.dropoff = "Enter a drop-off point"
+  if (!(f.days >= 1)) e.days = "Enter at least one day"
+  return e
+}
+
+export const tourTotal = (t: DayTour, adults: number, children: number) =>
+  adults * sale(t) + children * (t.childPrice ?? sale(t))
+
+export const addonCost = (a: Addon, c: Record<Age, number>) =>
+  a.perPerson ? c.adult * a.adult + (c.child + c.toddler) * a.child : a.adult
+
+export const packageTotal = (p: Package, f: PackageForm) => {
+  const tier = p.tiers.find((t) => t.stars === f.stars)
+  const base = tier ? AGES.reduce((s, { key }) => s + f.counts[key] * sale(tier.prices[key]), 0) : 0
+  return base + p.addons.filter((a) => f.addons.includes(a.id)).reduce((s, a) => s + addonCost(a, f.counts), 0)
+}
+
+export const fromPrice = (p: Package) => Math.min(...p.tiers.map((t) => sale(t.prices.adult)))
+
+export const fitsGroup = (vs: Vehicle[], people: number) =>
+  vs.filter((v) => v.published && (people <= 0 || v.seats >= people)).sort((a, b) => a.seats - b.seats)
+
+// Date inputs give yyyy-mm-dd, which parses as UTC, so format in UTC or it can slip a day.
+const day = (d: string) =>
+  d ? new Date(d).toLocaleDateString("en-IN", { dateStyle: "long", timeZone: "UTC" }) : ""
+
+const line = (label: string, v: string | number) => (v === "" ? [] : [`*${label}:* ${v}`])
+const PLURAL: Record<Age, string> = { adult: "Adults", child: "Children", toddler: "Toddlers", infant: "Infants" }
+const NOTE = "_Estimate only, we'll confirm your final quote on WhatsApp._"
+
+export function tourMessage(ts: DayTour[], f: TourForm) {
+  const total = ts.reduce((s, t) => s + tourTotal(t, f.adults, f.children), 0)
+  return [
+    "*New day tour enquiry*",
+    "",
+    ...line("Name", f.name.trim()),
+    ...line("Mobile", f.mobile.trim()),
+    ...line("Email", f.email.trim()),
+    ...line("Date", day(f.date)),
+    ...line("Adults", f.adults),
+    ...(f.children > 0 ? line("Children", f.children) : []),
+    ...line("Pickup", f.pickup.trim()),
+    ...line("Notes", f.notes.trim()),
+    "",
+    "*Tours selected:*",
+    ...ts.flatMap((t, i) => [`${i + 1}. *${t.title}* (${t.location})`, `   ${t.timing}`]),
+    "",
+    `*Estimated total: ${rupees(total)}*`,
+    NOTE,
+  ].join("\n")
+}
+
+export function packageMessage(p: Package, f: PackageForm) {
+  const picked = p.addons.filter((a) => f.addons.includes(a.id))
+  return [
+    "*New package enquiry*",
+    "",
+    `*Package:* ${p.title}`,
+    ...line("Name", f.name.trim()),
+    ...line("Mobile", f.mobile.trim()),
+    ...line("Email", f.email.trim()),
+    ...line("Date", day(f.date)),
+    `*Hotel tier:* ${f.stars}★`,
+    "*Travellers:*",
+    ...AGES.filter(({ key }) => f.counts[key] > 0).map(({ key, label }) => `${PLURAL[key]}: ${f.counts[key]} (${label})`),
+    ...(picked.length ? ["", "*Add-ons:*", ...picked.map((a) => `- ${a.name}`)] : []),
+    ...line("Notes", f.notes.trim()),
+    "",
+    `*Estimated total: ${rupees(packageTotal(p, f))}*`,
+    NOTE,
+  ].join("\n")
+}
+
+export const fleetMessage = (v: Vehicle, f: FleetForm) =>
+  [
+    "*New vehicle enquiry*",
+    "",
+    `*Vehicle:* ${v.name}`,
+    ...line("Name", f.name.trim()),
+    ...line("Mobile", f.mobile.trim()),
+    ...line("Email", f.email.trim()),
+    ...line("Date", day(f.date)),
+    `*People:* ${f.people}`,
+    `*Boarding:* ${f.boarding.trim()}`,
+    `*Drop-off:* ${f.dropoff.trim()}`,
+    `*Days:* ${f.days}`,
+  ].join("\n")

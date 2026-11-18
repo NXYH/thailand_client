@@ -3,92 +3,99 @@
 import { useSyncExternalStore } from "react"
 import { toast } from "sonner"
 
-import {
-  seedCompany,
-  seedListings,
-  seedReviews,
-  type Company,
-  type Listing,
-  type Review,
-} from "@/lib/company"
-import { seedTours, type Tour } from "@/lib/tours"
+import { newId } from "@/lib/image"
+import { seedBlogs, seedContact, seedFleet, seedPackages, seedTestimonials, seedTours } from "@/lib/seed"
+import type { Staff } from "@/lib/types"
 
-// ponytail: localStorage instead of a DB, as this is a demo. Admin edits only reach this browser.
-// A real backend replaces this file; components only touch use/get/set.
+export { newId }
+
+// ponytail: IndexedDB instead of a DB, as this is a demo. Admin edits only reach this browser.
+// Supabase replaces this file; components only touch use/get/set/ready/useReady.
+const DB = "chalo"
+const STORE = "kv"
+const isClient = typeof window !== "undefined"
+
+let dbPromise: Promise<IDBDatabase> | null = null
+const db = () =>
+  (dbPromise ??= new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB, 1)
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE)
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error)
+  }))
+
+const run = async <R,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<R>) => {
+  const store = (await db()).transaction(STORE, mode).objectStore(STORE)
+  return new Promise<R>((resolve, reject) => {
+    const req = fn(store)
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error)
+  })
+}
+
+const channel = isClient && "BroadcastChannel" in window ? new BroadcastChannel("chalo") : null
+
 function persisted<T>(key: string, initial: T) {
-  let raw: string | null = null
   let value = initial
+  let isReady = false
+  let started = false
   const listeners = new Set<() => void>()
+  const notify = () => listeners.forEach((fn) => fn())
 
-  const get = () => {
+  const load = async () => {
     try {
-      const next = localStorage.getItem(key)
-      if (next !== raw) {
-        raw = next
-        // Merge so data saved before a new field existed still gets that field.
-        const saved = next ? JSON.parse(next) : initial
-        value = Array.isArray(initial) ? saved : { ...initial, ...saved }
-      }
+      const saved = await run<T | undefined>("readonly", (s) => s.get(key))
+      // Merge so data saved before a new field existed still gets that field.
+      if (saved !== undefined) value = Array.isArray(initial) ? saved : { ...initial, ...saved }
     } catch {
-      value = initial
+      value = initial // storage blocked: keep the seed in memory
     }
-    return value
+    isReady = true
+    notify()
+  }
+
+  const start = () => {
+    if (started) return
+    started = true
+    try {
+      localStorage.removeItem("chalo-site")
+      localStorage.removeItem("chalo-cart")
+    } catch {}
+    channel?.addEventListener("message", (e) => e.data === key && load())
+    load()
   }
 
   const subscribe = (fn: () => void) => {
     listeners.add(fn)
-    // Keeps the website live while the admin panel is open in another tab.
-    window.addEventListener("storage", fn)
-    return () => {
-      listeners.delete(fn)
-      window.removeEventListener("storage", fn)
-    }
+    start()
+    return () => void listeners.delete(fn)
   }
 
   return {
-    get,
-    use: () => useSyncExternalStore(subscribe, get, () => initial),
-    // Throws when storage is full. The admin panel catches that and tells the owner.
-    set(next: T) {
-      localStorage.setItem(key, JSON.stringify(next))
-      listeners.forEach((fn) => fn())
-    },
-    reset() {
-      localStorage.removeItem(key)
-      listeners.forEach((fn) => fn())
+    get: () => value,
+    use: () => useSyncExternalStore(subscribe, () => value, () => initial),
+    ready: () => isReady,
+    useReady: () => useSyncExternalStore(subscribe, () => isReady, () => false),
+    async set(next: T) {
+      value = next
+      notify()
+      try {
+        await run("readwrite", (s) => s.put(next, key))
+        channel?.postMessage(key)
+        return true
+      } catch {
+        toast.error("Couldn't save. Your browser storage may be full or blocked.")
+        return false
+      }
     },
   }
 }
 
-export const site = persisted<{
-  tours: Tour[]
-  whatsapp: string
-  company: Company
-  reviews: Review[]
-  listings: Listing[]
-}>("chalo-site", {
-  tours: seedTours,
-  whatsapp: "",
-  company: seedCompany,
-  reviews: seedReviews,
-  listings: seedListings,
-})
-
-export const cart = persisted<string[]>("chalo-cart", [])
-
-export function toggleInCart(id: string) {
-  const ids = cart.get()
-  const adding = !ids.includes(id)
-  cart.set(adding ? [...ids, id] : ids.filter((x) => x !== id))
-  toast.success(adding ? "Added to your trip" : "Removed from your trip", { duration: 1500 })
-}
-
-export function saveSite(next: ReturnType<typeof site.get>) {
-  try {
-    site.set(next)
-    return true
-  } catch {
-    toast.error("Storage is full, so this was not saved. Remove some uploaded photos and try again.")
-    return false
-  }
-}
+export const tours = persisted("chalo-v2-tours", seedTours)
+export const packages = persisted("chalo-v2-packages", seedPackages)
+export const fleet = persisted("chalo-v2-fleet", seedFleet)
+export const blogs = persisted("chalo-v2-blogs", seedBlogs)
+export const testimonials = persisted("chalo-v2-testimonials", seedTestimonials)
+export const contact = persisted("chalo-v2-contact", seedContact)
+export const staff = persisted<Staff[]>("chalo-v2-staff", [])
+export const cart = persisted<string[]>("chalo-v2-cart", [])

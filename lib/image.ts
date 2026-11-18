@@ -1,4 +1,4 @@
-/** Uploads live in localStorage (about 5 MB), so shrink them hard before storing. */
+/** Uploads live in IndexedDB, so shrink them before storing. */
 export async function shrinkImage(file: File) {
   const bitmap = await createImageBitmap(file)
   const scale = Math.min(1, 1000 / bitmap.width)
@@ -9,4 +9,4 @@ export async function shrinkImage(file: File) {
   return canvas.toDataURL("image/jpeg", 0.7)
 }
 
-export const newId = () => Date.now().toString(36)
+export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)

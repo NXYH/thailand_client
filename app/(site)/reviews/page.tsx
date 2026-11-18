@@ -1,5 +1,5 @@
-import { Reviews } from "@/components/pages"
+import { Stub } from "@/components/kit"
 
 export default function Page() {
-  return <Reviews />
+  return <Stub name="Reviews" />
 }
