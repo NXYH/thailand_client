@@ -21,7 +21,7 @@ export function SectionHeading({ eyebrow, title, sub, center }: { eyebrow?: stri
 export function PriceTag({ from, price, discountPrice, unit = "/ person" }: { from?: boolean; price: number; discountPrice: number | null; unit?: string }) {
   return (
     <p className="leading-tight">
-      {from && <span className="block text-xs text-muted-foreground">From</span>}
+      {from && <span className="block text-xs text-muted-foreground">Starting from</span>}
       <span className="text-xl font-semibold">{rupees(sale({ price, discountPrice }))}</span>
       {discountPrice !== null && <s className="ml-1.5 text-sm text-muted-foreground">{rupees(price)}</s>}
       <span className="ml-1 text-sm text-muted-foreground">{unit}</span>
@@ -29,12 +29,14 @@ export function PriceTag({ from, price, discountPrice, unit = "/ person" }: { fr
   )
 }
 
-export function ProductCard({ href, image, badge, eyebrow, title, meta, price, children }: { href: string; image: string; badge?: string; eyebrow?: string; title: string; meta?: React.ReactNode; price: React.ReactNode; children?: React.ReactNode }) {
+export function ProductCard({ href, image, badge, eyebrow, title, meta, price, children }: { href: string; image?: string; badge?: string; eyebrow?: string; title: string; meta?: React.ReactNode; price: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:shadow-lg">
       <Link href={href} className="relative block aspect-[4/3] overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={image} alt={title} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt={title} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        ) : <span className="block size-full bg-primary/10" />}
         {badge && <span className="absolute top-3 left-3 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">{badge}</span>}
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -62,7 +64,7 @@ export function WhatsAppButton({ phone, text, label = "Enquire", variant = "outl
       className={
         variant === "solid"
           ? "border-transparent bg-[#128c4a] text-white hover:bg-[#0f7a40]"
-          : "border-leaf text-[#128c4a] hover:bg-leaf/10 hover:text-[#128c4a]"
+          : "border-leaf text-[#0f7a40] hover:bg-leaf/10 hover:text-[#0f7a40]"
       }
     >
       <MessageCircle />

@@ -8,7 +8,7 @@ import { Faq, TestimonialCard } from "@/components/content-pages"
 import { PriceTag, ProductCard, SectionHeading } from "@/components/kit"
 import { Reveal } from "@/components/reveal"
 import { buttonVariants } from "@/components/ui/button"
-import { durationLabel, fromPrice, rupees } from "@/lib/quote"
+import { cheapestTier, durationLabel, rupees } from "@/lib/quote"
 import { blogs, contact, fleet, packages, testimonials, tours } from "@/lib/store"
 
 const tiles = [
@@ -70,20 +70,20 @@ export function Home() {
         </div>
       </section>
 
-      <Section>
+      {pk.length > 0 && <Section>
         <SectionHeading eyebrow="Packages" title="Featured Packages" sub="Hotels, transfers and tours, sorted in one price." />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {pk.map((p) => (
             <ProductCard key={p.id} href={`/packages/${p.id}`} image={p.images[0]} badge={p.badge} eyebrow={durationLabel(p.days.length, p.nights)} title={p.title}
               meta={<span>{p.flightIncluded ? "Flight included" : "Flight not included"}</span>}
-              price={<PriceTag from price={fromPrice(p)} discountPrice={null} />}>
+              price={<PriceTag from {...cheapestTier(p)} />}>
               <Link href={`/packages/${p.id}`} className={buttonVariants({ size: "sm" })}>View details</Link>
             </ProductCard>
           ))}
         </div>
-      </Section>
+      </Section>}
 
-      <Section tint>
+      {tr.length > 0 && <Section tint>
         <SectionHeading eyebrow="Day tours" title="Popular Day Tours" sub="Pick one day or stack a few." />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {tr.map((t) => (
@@ -93,18 +93,18 @@ export function Home() {
             </ProductCard>
           ))}
         </div>
-      </Section>
+      </Section>}
 
-      <Section>
+      {fl.length > 0 && <Section>
         <SectionHeading eyebrow="Fleet" title="Private Cars" sub="Your own car and driver, from sedans to coaches." />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {fl.map((v) => (
             <ProductCard key={v.id} href="/fleet" image={v.images[0]} eyebrow={v.type} title={v.name} meta={<span>{v.seats} seats · {v.bags} bags</span>}
-              price={<p className="leading-tight"><span className="block text-xs text-muted-foreground">From</span><span className="text-xl font-semibold">{rupees(v.pricePerDay)}</span><span className="ml-1 text-sm text-muted-foreground">/ day</span></p>} />
+              price={<p className="leading-tight"><span className="block text-xs text-muted-foreground">Starting from</span><span className="text-xl font-semibold">{rupees(v.pricePerDay)}</span><span className="ml-1 text-sm text-muted-foreground">/ day</span></p>} />
           ))}
         </div>
         <Link href="/fleet" className={buttonVariants({ variant: "outline" }) + " mt-8"}>See all cars</Link>
-      </Section>
+      </Section>}
 
       {shownWhy.length > 0 && (
         <Section tint>

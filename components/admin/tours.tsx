@@ -8,6 +8,7 @@ import { PlacesField } from "@/components/admin/place-field"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { newId } from "@/lib/image"
+import { rupees } from "@/lib/quote"
 import { tours } from "@/lib/store"
 import type { DayTour } from "@/lib/types"
 
@@ -27,15 +28,15 @@ function Editor({ item, save, cancel }: { item: DayTour; save: (t: DayTour) => v
         <TextField label="Title" value={t.title} onChange={(title) => set({ title })} error={show("title")} />
         <div className="grid gap-4 sm:grid-cols-3">
           <TextField label="Location" value={t.location} onChange={(location) => set({ location })} />
-          <TextField label="Duration" value={t.duration} onChange={(duration) => set({ duration })} hint="e.g. 8 hours" />
+          <TextField label="Duration" value={t.duration} onChange={(duration) => set({ duration })} hint="e.g. Full day (approx. 8 hrs)" />
           <TextField label="Timing" value={t.timing} onChange={(timing) => set({ timing })} hint="e.g. 8:00 AM pickup" />
         </div>
         <TextField label="Description" textarea value={t.description} onChange={(description) => set({ description })} />
         <ImagesField label="Photos" value={t.images} onChange={(images) => set({ images })} />
         <div className="grid gap-4 sm:grid-cols-3">
-          <NumberField label="Adult price (฿)" min={0} value={t.price} onChange={(v) => set({ price: v ?? 0 })} error={show("price")} />
-          <NumberField label="Sale price (฿, optional)" min={0} value={t.discountPrice} onChange={(discountPrice) => set({ discountPrice })} error={show("discountPrice")} />
-          <NumberField label="Child price (฿, optional)" min={0} value={t.childPrice} onChange={(childPrice) => set({ childPrice })} />
+          <NumberField label="Adult price (₹)" min={0} value={t.price} onChange={(v) => set({ price: v ?? 0 })} error={show("price")} />
+          <NumberField label="Sale price (₹, optional)" min={0} value={t.discountPrice} onChange={(discountPrice) => set({ discountPrice })} error={show("discountPrice")} />
+          <NumberField label="Child price (₹, optional)" min={0} value={t.childPrice} onChange={(childPrice) => set({ childPrice })} />
         </div>
         <TextField label="Badge (optional)" value={t.badge ?? ""} onChange={(badge) => set({ badge: badge || undefined })} hint="e.g. Best seller" />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -64,7 +65,7 @@ export function ToursAdmin() {
       items={items}
       onChange={(next) => tours.set(next)}
       title={(t) => t.title}
-      subtitle={(t) => `${t.location} · ฿${t.price.toLocaleString("en-IN")}`}
+      subtitle={(t) => `${t.location} · ${rupees(t.price)}`}
       image={(t) => t.images[0]}
       blank={() => ({ id: newId(), title: "", location: "", duration: "", timing: "", description: "", images: [], price: 0, discountPrice: null, childPrice: null, inclusions: [], exclusions: [], stops: [], published: true })}
       editor={(item, save, cancel) => <Editor item={item} save={save} cancel={cancel} />}

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { newId } from "@/lib/image"
+import { rupees } from "@/lib/quote"
 import { fleet } from "@/lib/store"
 import type { Vehicle } from "@/lib/types"
 
@@ -36,7 +37,7 @@ function Editor({ item, save, cancel }: { item: Vehicle; save: (v: Vehicle) => v
         <div className="grid gap-4 sm:grid-cols-3">
           <NumberField label="Seats" min={1} value={v.seats} onChange={(n) => set({ seats: n ?? 0 })} error={show("seats")} />
           <NumberField label="Bags" min={0} value={v.bags} onChange={(n) => set({ bags: n ?? 0 })} />
-          <NumberField label="Price per day (฿)" min={0} value={v.pricePerDay} onChange={(n) => set({ pricePerDay: n ?? 0 })} error={show("pricePerDay")} />
+          <NumberField label="Price per day (₹)" min={0} value={v.pricePerDay} onChange={(n) => set({ pricePerDay: n ?? 0 })} error={show("pricePerDay")} />
         </div>
         <ImagesField label="Photos" value={v.images} onChange={(images) => set({ images })} />
         <ListField label="Features" value={v.features} onChange={(features) => set({ features })} placeholder="Air conditioning" />
@@ -57,7 +58,7 @@ export function FleetAdmin() {
       items={items}
       onChange={(next) => fleet.set(next)}
       title={(v) => v.name}
-      subtitle={(v) => `${v.type} · ${v.seats} seats · ฿${v.pricePerDay.toLocaleString("en-IN")}/day`}
+      subtitle={(v) => `${v.type} · ${v.seats} seats · ${rupees(v.pricePerDay)}/day`}
       image={(v) => v.images[0]}
       blank={() => ({ id: newId(), name: "", type: "Sedan" as const, seats: 4, bags: 2, images: [], features: [], pricePerDay: 0, published: true })}
       editor={(item, save, cancel) => <Editor item={item} save={save} cancel={cancel} />}

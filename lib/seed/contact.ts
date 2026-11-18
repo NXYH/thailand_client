@@ -35,8 +35,8 @@ const cancellation = `<h2>Payment schedule</h2>
 
 export const seedContact: Contact = {
   name: "Chalo Thailand",
-  tagline: "Thailand day tours for Indian travellers",
-  about: "We help Indian travellers see the best of Thailand, one day at a time. Pick the tours you like, tell us who is coming, and we sort out the pickups, the boats and the meals.",
+  tagline: "Thailand day tours, holidays and private cars for Indian travellers",
+  about: "We plan Thailand trips for Indian travellers. Book a day tour with hotel pickup, a holiday package with hotels and transfers included, or a private car with driver for as long as you need. Tell us who is coming and we sort out the rest, priced in rupees.",
   address: "Phuket, Thailand", phone: "+66 81 234 5678", email: "hello@example.com",
   hours: "9:00 AM to 8:00 PM Thailand time, every day",
   whatsapp: { tours: "+66 81 234 5678", packages: "+66 81 234 5678", fleet: "+66 81 234 5678" },

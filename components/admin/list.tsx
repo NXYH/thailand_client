@@ -9,13 +9,15 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { newId } from "@/lib/image"
 
-export function AdminList<T extends { id: string; published?: boolean }>({ items, onChange, title, subtitle, image, blank, editor }: {
+export function AdminList<T extends { id: string; published?: boolean }>({ items, onChange, title, subtitle, image, blank, copy, editor }: {
   items: T[]
   onChange: (items: T[]) => Promise<boolean>
   title: (t: T) => string
   subtitle?: (t: T) => string
   image?: (t: T) => string | undefined
   blank: () => T
+  /** Adjusts a duplicate before it is added, e.g. to keep a unique field unique. */
+  copy?: (t: T) => T
   editor: (item: T, save: (t: T) => void, cancel: () => void) => React.ReactNode
 }) {
   const [q, setQ] = useState("")
@@ -34,7 +36,7 @@ export function AdminList<T extends { id: string; published?: boolean }>({ items
 
   const shown = items.filter((i) => `${title(i)} ${subtitle?.(i) ?? ""}`.toLowerCase().includes(q.toLowerCase()))
   const togglePublish = (t: T) => onChange(items.map((i) => (i.id === t.id ? { ...i, published: !i.published } : i)))
-  const duplicate = (t: T) => onChange([...items, { ...t, id: newId(), published: false }])
+  const duplicate = (t: T) => onChange([...items, { ...(copy ? copy(t) : t), id: newId(), published: false }])
 
   return (
     <div className="grid gap-4">

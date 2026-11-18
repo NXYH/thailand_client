@@ -145,8 +145,8 @@ function Editor({ item, save, cancel }: { item: Package; save: (p: Package) => v
                   <Select id={`type-${a.id}`} label="Type" value={a.type} options={["Activity", "Hotel", "Service"]} onChange={(v) => sa({ type: v as Addon["type"] })} />
                   <TextField label="Description" textarea value={a.description} onChange={(description) => sa({ description })} />
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <NumberField label="Adult price (฿)" min={0} value={a.adult} onChange={(n) => sa({ adult: n ?? 0 })} />
-                    <NumberField label="Child price (฿)" min={0} value={a.child} onChange={(n) => sa({ child: n ?? 0 })} />
+                    <NumberField label="Adult price (₹)" min={0} value={a.adult} onChange={(n) => sa({ adult: n ?? 0 })} />
+                    <NumberField label="Child price (₹)" min={0} value={a.child} onChange={(n) => sa({ child: n ?? 0 })} />
                   </div>
                   <Toggle label="Charge per person (off = one flat price for the group)" checked={a.perPerson} onChange={(perPerson) => sa({ perPerson })} />
                   <ImagesField label="Photo" max={1} value={a.image ? [a.image] : []} onChange={(v) => sa({ image: v[0] ?? "" })} />
@@ -172,8 +172,8 @@ function Editor({ item, save, cancel }: { item: Package; save: (p: Package) => v
                     return (
                       <div key={key} className="grid grid-cols-2 gap-2 rounded-lg bg-muted/40 p-3">
                         <p className="col-span-2 text-sm font-medium">{label}</p>
-                        <NumberField label="Price (฿)" min={0} value={a.price} onChange={(n) => sp({ price: n ?? 0 })} />
-                        <NumberField label="Sale price (฿)" min={0} value={a.discountPrice} onChange={(discountPrice) => sp({ discountPrice })} />
+                        <NumberField label="Price (₹)" min={0} value={a.price} onChange={(n) => sp({ price: n ?? 0 })} />
+                        <NumberField label="Sale price (₹)" min={0} value={a.discountPrice} onChange={(discountPrice) => sp({ discountPrice })} />
                       </div>
                     )
                   })}

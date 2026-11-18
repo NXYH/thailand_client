@@ -55,8 +55,10 @@ export const packageTotal = (p: Package, f: PackageForm) => {
   return base + p.addons.filter((a) => f.addons.includes(a.id)).reduce((s, a) => s + addonCost(a, f.counts), 0)
 }
 
-export const fromPrice = (p: Package) =>
-  p.tiers.length ? Math.min(...p.tiers.map((t) => sale(t.prices.adult))) : 0
+/** Adult price of the tier with the lowest sale price, for "Starting from" tags. */
+export const cheapestTier = (p: Package): { price: number; discountPrice: number | null } =>
+  p.tiers.map((t) => t.prices.adult).reduce<{ price: number; discountPrice: number | null } | null>((m, a) => (!m || sale(a) < sale(m) ? a : m), null) ?? { price: 0, discountPrice: null }
+export const fromPrice = (p: Package) => sale(cheapestTier(p))
 
 export const fitsGroup = (vs: Vehicle[], people: number) =>
   vs.filter((v) => v.published && (people <= 0 || v.seats >= people)).sort((a, b) => a.seats - b.seats)
@@ -67,6 +69,7 @@ const day = (d: string) =>
 
 const line = (label: string, v: string | number) => (v === "" ? [] : [`*${label}:* ${v}`])
 const PLURAL: Record<Age, string> = { adult: "Adults", child: "Children", toddler: "Toddlers", infant: "Infants" }
+const times = (n: number, price: number) => `${n} × ${rupees(price)}`
 const NOTE = "_Estimate only, we'll confirm your final quote on WhatsApp._"
 
 export function tourMessage(ts: DayTour[], f: TourForm) {
@@ -84,7 +87,11 @@ export function tourMessage(ts: DayTour[], f: TourForm) {
     ...line("Notes", f.notes.trim()),
     "",
     "*Tours selected:*",
-    ...ts.flatMap((t, i) => [`${i + 1}. *${t.title}* (${t.location})`, `   ${t.timing}`]),
+    ...ts.flatMap((t, i) => [
+      `${i + 1}. *${t.title}* (${t.location})`,
+      `   ${t.timing}`,
+      `   ${[times(f.adults, sale(t)), ...(f.children > 0 ? [times(f.children, t.childPrice ?? sale(t))] : [])].join(" + ")} = ${rupees(tourTotal(t, f.adults, f.children))}`,
+    ]),
     "",
     `*Estimated total: ${rupees(total)}*`,
     NOTE,
@@ -93,18 +100,20 @@ export function tourMessage(ts: DayTour[], f: TourForm) {
 
 export function packageMessage(p: Package, f: PackageForm) {
   const picked = p.addons.filter((a) => f.addons.includes(a.id))
+  const tier = p.tiers.find((t) => t.stars === f.stars)
   return [
     "*New package enquiry*",
     "",
     `*Package:* ${p.title}`,
+    `*Duration:* ${durationLabel(p.days.length, p.nights)}`,
     ...line("Name", f.name.trim()),
     ...line("Mobile", f.mobile.trim()),
     ...line("Email", f.email.trim()),
     ...line("Date", day(f.date)),
     `*Hotel tier:* ${f.stars}★`,
     "*Travellers:*",
-    ...AGES.filter(({ key }) => f.counts[key] > 0).map(({ key, label }) => `${PLURAL[key]}: ${f.counts[key]} (${label})`),
-    ...(picked.length ? ["", "*Add-ons:*", ...picked.map((a) => `- ${a.name}`)] : []),
+    ...AGES.filter(({ key }) => f.counts[key] > 0).map(({ key }) => `${PLURAL[key]}: ${tier ? times(f.counts[key], sale(tier.prices[key])) : f.counts[key]}`),
+    ...(picked.length ? ["", "*Add-ons:*", ...picked.map((a) => `- ${a.name}: ${rupees(addonCost(a, f.counts))}`)] : []),
     ...line("Notes", f.notes.trim()),
     "",
     `*Estimated total: ${rupees(packageTotal(p, f))}*`,
