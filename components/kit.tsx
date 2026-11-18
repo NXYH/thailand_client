@@ -55,7 +55,16 @@ export function WhatsAppButton({ phone, text, label = "Enquire", variant = "outl
     window.open(whatsappUrl(phone, t), "_blank", "noopener,noreferrer")
   }
   return (
-    <Button type="button" variant={variant === "solid" ? "default" : "outline"} onClick={open}>
+    <Button
+      type="button"
+      variant={variant === "solid" ? "default" : "outline"}
+      onClick={open}
+      className={
+        variant === "solid"
+          ? "border-transparent bg-[#128c4a] text-white hover:bg-[#0f7a40]"
+          : "border-leaf text-[#128c4a] hover:bg-leaf/10 hover:text-[#128c4a]"
+      }
+    >
       <MessageCircle />
       {label}
     </Button>

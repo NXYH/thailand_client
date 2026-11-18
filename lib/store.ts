@@ -25,11 +25,14 @@ const db = () =>
   }))
 
 const run = async <R,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<R>) => {
-  const store = (await db()).transaction(STORE, mode).objectStore(STORE)
+  const tx = (await db()).transaction(STORE, mode)
+  let result: R
   return new Promise<R>((resolve, reject) => {
-    const req = fn(store)
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
+    const req = fn(tx.objectStore(STORE))
+    req.onsuccess = () => (result = req.result)
+    // Resolve on commit, not request success: quota failures abort the transaction.
+    tx.oncomplete = () => resolve(result)
+    tx.onabort = tx.onerror = () => reject(tx.error ?? req.error)
   })
 }
 
@@ -39,16 +42,19 @@ function persisted<T>(key: string, initial: T) {
   let value = initial
   let isReady = false
   let started = false
+  let gen = 0 // bumps on every local set so a stale load never overwrites it
   const listeners = new Set<() => void>()
   const notify = () => listeners.forEach((fn) => fn())
 
   const load = async () => {
+    const startGen = gen
     try {
       const saved = await run<T | undefined>("readonly", (s) => s.get(key))
       // Merge so data saved before a new field existed still gets that field.
-      if (saved !== undefined) value = Array.isArray(initial) ? saved : { ...initial, ...saved }
+      if (saved !== undefined && gen === startGen)
+        value = Array.isArray(initial) ? saved : { ...initial, ...saved }
     } catch {
-      value = initial // storage blocked: keep the seed in memory
+      // storage blocked: keep the current value in memory
     }
     isReady = true
     notify()
@@ -78,6 +84,7 @@ function persisted<T>(key: string, initial: T) {
     useReady: () => useSyncExternalStore(subscribe, () => isReady, () => false),
     async set(next: T) {
       value = next
+      gen++
       notify()
       try {
         await run("readwrite", (s) => s.put(next, key))

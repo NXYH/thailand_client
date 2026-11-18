@@ -55,7 +55,8 @@ export const packageTotal = (p: Package, f: PackageForm) => {
   return base + p.addons.filter((a) => f.addons.includes(a.id)).reduce((s, a) => s + addonCost(a, f.counts), 0)
 }
 
-export const fromPrice = (p: Package) => Math.min(...p.tiers.map((t) => sale(t.prices.adult)))
+export const fromPrice = (p: Package) =>
+  p.tiers.length ? Math.min(...p.tiers.map((t) => sale(t.prices.adult))) : 0
 
 export const fitsGroup = (vs: Vehicle[], people: number) =>
   vs.filter((v) => v.published && (people <= 0 || v.seats >= people)).sort((a, b) => a.seats - b.seats)

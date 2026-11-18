@@ -43,6 +43,7 @@ test("package total, add-ons and from price", () => {
   assert.equal(packageTotal({ ...pkg, addons: [perPerson] } as Package, { ...pf, addons: ["a1"] }), 84000 + 4800)
   assert.equal(packageTotal({ ...pkg, addons: [perBooking] } as Package, { ...pf, addons: ["a2"] }), 84000 + 2500)
   assert.equal(fromPrice(pkg), 28000)
+  assert.equal(fromPrice({ ...pkg, tiers: [] }), 0)
 })
 
 test("fitsGroup", () => {
@@ -65,8 +66,8 @@ test("messages", () => {
   const tm = tourMessage([tour], tf)
   for (const s of ["*Name:* Priya", "1 December 2026", "Estimated total: ₹", "Estimate only"]) assert.ok(tm.includes(s), s)
   assert.doesNotMatch(tm, /Pickup|Notes/)
-  const pm = packageMessage({ ...pkg, addons: [perPerson] } as Package, { ...pf, stars: 4, addons: ["a1"] })
-  for (const s of ["4★", "Adults: 2", "Parasail"]) assert.ok(pm.includes(s), s)
+  const pm = packageMessage({ ...pkg, addons: [perPerson] } as Package, { ...pf, stars: 5, addons: ["a1"] })
+  for (const s of ["5★", "Adults: 2", "Estimated total: ₹1,34,800", "Parasail"]) assert.ok(pm.includes(s), s)
   assert.doesNotMatch(packageMessage(pkg, { ...pf, counts: { ...counts, infant: 0 } }), /Infants/)
   const fm = fleetMessage(vs[0]!, { ...who, people: 5, boarding: "Hotel", dropoff: "Airport", days: 3, date: "" })
   for (const s of ["Van 4", "*People:* 5", "*Boarding:*", "*Drop-off:*", "*Days:* 3"]) assert.ok(fm.includes(s), s)
