@@ -8,10 +8,10 @@ const v = (id: string, name: string, type: Vehicle["type"], seats: number, bags:
 
 export const seedFleet: Vehicle[] = [
   v("camry", "Toyota Camry", "Sedan", 3, 2, ["/images/fleet-camry-1.jpg", "/images/fleet-camry-2.jpg"], ["Hotel pickup and drop", "Free bottled water"], 3500),
-  v("fortuner", "Toyota Fortuner", "SUV", 6, 4, ["/images/fleet-fortuner-1.jpg", "/images/fleet-fortuner-2.jpg"], ["Extra legroom", "Roof rack for large bags"], 5500),
-  v("innova", "Toyota Innova", "Van", 7, 5, ["/images/fleet-innova-1.jpg", "/images/fleet-innova-2.jpg"], ["Three rows of seats", "Good for families"], 4800),
+  v("fortuner", "Toyota Fortuner", "SUV", 6, 4, ["/images/fleet-fortuner-3.jpg", "/images/fleet-fortuner-1.jpg", "/images/fleet-fortuner-2.jpg"], ["Extra legroom", "Roof rack for large bags"], 5500),
+  v("innova", "Toyota Innova", "Van", 7, 5, ["/images/fleet-innova-3.jpg", "/images/fleet-innova-1.jpg", "/images/fleet-innova-2.jpg"], ["Three rows of seats", "Good for families"], 4800),
   v("h1", "Hyundai H1", "Van", 10, 7, ["/images/fleet-h1-1.jpg", "/images/fleet-h1-2.jpg"], ["Reclining seats", "Charging point at every row"], 6500),
-  v("commuter", "Toyota Commuter", "Minibus", 13, 10, ["/images/fleet-commuter-2.jpg", "/images/fleet-commuter-1.jpg"], ["Large luggage space", "Overhead reading lights"], 8000),
+  v("commuter", "Toyota Commuter", "Minibus", 13, 10, ["/images/fleet-commuter-3.jpg", "/images/fleet-commuter-2.jpg", "/images/fleet-commuter-1.jpg"], ["Large luggage space", "Overhead reading lights"], 8000),
   v("coach", "Coach", "Coach", 35, 30, ["/images/fleet-coach-1.jpg"], ["Reclining seats", "Microphone for the guide", "Luggage bay"], 14000),
 ]
 

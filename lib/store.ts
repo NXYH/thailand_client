@@ -99,11 +99,11 @@ function persisted<T>(key: string, initial: T) {
 }
 
 export const tours = persisted("chalo-v2-tours", seedTours)
-export const packages = persisted("chalo-v2-packages", seedPackages)
-// ponytail: keys bumped to re-seed car photos and the Indiago name; old saves are ignored, not migrated.
+export const packages = persisted("chalo-v3-packages", seedPackages)
+// ponytail: keys bumped to re-seed photos (packages, fleet, blogs) and the Indiago name; old saves are ignored, not migrated.
 // Internal "chalo" names stay so saved staff logins and carts survive the rename.
-export const fleet = persisted("chalo-v3-fleet", seedFleet)
-export const blogs = persisted("chalo-v2-blogs", seedBlogs)
+export const fleet = persisted("chalo-v4-fleet", seedFleet)
+export const blogs = persisted("chalo-v3-blogs", seedBlogs)
 export const testimonials = persisted("chalo-v2-testimonials", seedTestimonials)
 export const contact = persisted("chalo-v3-contact", seedContact)
 export const staff = persisted<Staff[]>("chalo-v2-staff", [])

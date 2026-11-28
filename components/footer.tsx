@@ -12,7 +12,7 @@ const policies = [["/privacy", "Privacy"], ["/terms", "Terms"], ["/cancellation"
 
 const Social = ({ href, label }: { href: string; label: string }) =>
   href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/30 px-4 py-1.5 text-sm transition-colors hover:bg-white hover:text-primary">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center rounded-full border border-white/30 px-5 text-sm font-medium transition-colors hover:bg-sun hover:border-sun hover:text-ink">
       {label}
     </a>
   ) : null
@@ -22,10 +22,10 @@ const Head = ({ children }: { children: React.ReactNode }) => <h3 className="mb-
 const List = ({ title, items }: { title: string; items: string[][] }) => (
   <nav aria-label={title}>
     <Head>{title}</Head>
-    <ul className="space-y-2.5">
+    <ul className="space-y-1">
       {items.map(([href, label]) => (
         <li key={href}>
-          <Link href={href} className="text-white/90 hover:underline">{label}</Link>
+          <Link href={href} className="inline-block py-1 text-white/90 transition-colors hover:text-sun">{label}</Link>
         </li>
       ))}
     </ul>
@@ -49,7 +49,7 @@ export function Footer() {
           <Wordmark light />
           <p className="mt-3 max-w-sm text-white/90">{c.tagline}</p>
           {c.about && <p className="mt-2 line-clamp-3 max-w-sm text-sm text-white/85">{c.about}</p>}
-          {c.tatLicence && <p className="mt-5 inline-block rounded-lg bg-white px-3 py-2 text-sm font-medium text-primary">TAT licence {c.tatLicence}</p>}
+          {c.tatLicence && <p className="mt-5 inline-block rounded-full bg-sun px-4 py-2 text-sm font-semibold text-ink">TAT licence {c.tatLicence}</p>}
           <div className="mt-5 flex flex-wrap gap-2">
             <Social href={c.socials.instagram} label="Instagram" />
             <Social href={c.socials.facebook} label="Facebook" />
@@ -74,8 +74,8 @@ export function Footer() {
         </div>
       </div>
       <div className="mt-8 overflow-hidden">
-        <p aria-hidden className="text-center font-display leading-none whitespace-nowrap text-white/10 select-none" style={{ fontSize: "clamp(2.5rem,10vw,9rem)" }}>
-          {c.name.toUpperCase()}
+        <p aria-hidden className="text-center font-display leading-none whitespace-nowrap text-white/10 select-none" style={{ fontSize: "clamp(3.5rem,17vw,15rem)" }}>
+          {c.name.toLowerCase()}
         </p>
       </div>
       <p className="pb-24 text-center text-xs text-white/85">

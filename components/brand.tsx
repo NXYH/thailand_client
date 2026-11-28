@@ -8,5 +8,10 @@ export function Wordmark({ className, light }: { className?: string; light?: boo
   if (logo)
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={logo} alt={name} className={cn("h-9 w-auto", className)} />
-  return <span className={cn("font-display text-3xl tracking-wide", light ? "text-white" : "text-primary", className)}>{name}</span>
+  return (
+    <span className={cn("font-display text-[1.7rem] lowercase", light ? "text-white" : "text-primary", className)}>
+      {name}
+      <span className="text-sun">.</span>
+    </span>
+  )
 }

@@ -5,8 +5,14 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-sans: var(--font-poppins);
-    --font-display: var(--font-bebas);
+    --font-sans: var(--font-body);
+    --font-display: var(--font-body);
+    --color-sand: var(--sand);
+    --color-deep: var(--deep);
+    --color-ink: var(--ink);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --shadow-card: 0 1px 2px rgb(16 38 58 / 0.06), 0 10px 28px -14px rgb(16 38 58 / 0.22);
+    --shadow-lift: 0 2px 4px rgb(16 38 58 / 0.06), 0 22px 44px -18px rgb(16 38 58 / 0.34);
     --color-sun: var(--sun);
     --color-leaf: var(--leaf);
     --color-sidebar-ring: var(--sidebar-ring);
@@ -50,10 +56,12 @@
 }
 
 :root {
-    /* White page, photos carry the colour, one sea-blue accent. Sun is only for savings. */
+    /* Brand colours are locked: sea blue for actions, sun for accents, sand for warm surfaces. */
     --ink: #10263a;
     --sun: #ffd23f;
     --leaf: #25d366;
+    --sand: #fcf6e8; /* light tint of the footer sand #f3dfb0 */
+    --deep: #0b3f54; /* dark shade of primary, for bands */
 
     --background: #fff;
     --foreground: var(--ink);
@@ -63,14 +71,14 @@
     --popover-foreground: var(--ink);
     --primary: #106482;
     --primary-foreground: #fff;
-    --secondary: #eef5f8;
+    --secondary: #eaf3f6;
     --secondary-foreground: var(--ink);
     --muted: #eef5f8;
     --muted-foreground: #4f6575;
     --accent: #eef5f8;
     --accent-foreground: var(--ink);
     --destructive: #c21818;
-    --border: #e3eaee;
+    --border: #e6ecef;
     --input: #8fa3af;
     --ring: #106482;
     --radius: 1rem;
@@ -82,6 +90,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-tap-highlight-color: transparent;
   }
   html {
     @apply font-sans;
@@ -94,10 +103,96 @@
   }
 }
 
-/* Waiting for <Reveal> to scroll into view. Stays visible with no JS or reduced motion. */
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .reveal-waiting {
+/* Display type: sentence case, tight. */
+.font-display {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+/* <Reveal>: rises once when scrolled into view; with `stagger` its children rise one after another.
+   Content stays visible with no JS or reduced motion. */
+@keyframes rise {
+  from {
     opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+.pop {
+  animation: pop 0.4s var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .reveal-waiting:not(.stagger),
+  .reveal-waiting.stagger > * {
+    opacity: 0;
+  }
+  .reveal-in:not(.stagger),
+  .reveal-in.stagger > *,
+  .rise {
+    animation: rise 0.7s var(--ease-out-expo) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  .reveal-in.stagger > :nth-child(2) { animation-delay: 70ms; }
+  .reveal-in.stagger > :nth-child(3) { animation-delay: 140ms; }
+  .reveal-in.stagger > :nth-child(4) { animation-delay: 210ms; }
+  .reveal-in.stagger > :nth-child(5) { animation-delay: 280ms; }
+  .reveal-in.stagger > :nth-child(n + 6) { animation-delay: 350ms; }
+}
+
+/* Mobile: a swipeable row that snaps. From sm up it is a normal grid. */
+.rail {
+  display: flex;
+  gap: 1rem;
+  margin-inline: -1rem;
+  padding: 0.25rem 1rem 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+}
+.rail > * {
+  flex: 0 0 80%;
+  scroll-snap-align: start;
+}
+@media (width >= 40rem) {
+  .rail {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width >= 64rem) {
+  .rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Route changes: card photo morphs into the detail hero, the rest crossfades. */
+::view-transition-group(.morph) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 250ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

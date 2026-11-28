@@ -1,4 +1,5 @@
 import { AGES, type Addon, type Age, type DayTour, type Package, type Vehicle } from "./types.ts"
+import type { TripItems } from "./cart.ts"
 
 export const rupees = (n: number) => "₹" + n.toLocaleString("en-IN")
 export const sale = (p: { price: number; discountPrice: number | null }) => p.discountPrice ?? p.price
@@ -94,6 +95,44 @@ export function tourMessage(ts: DayTour[], f: TourForm) {
     ]),
     "",
     `*Estimated total: ${rupees(total)}*`,
+    NOTE,
+  ].join("\n")
+}
+
+/** Lowest-priced hotel tier, used to estimate a package inside a mixed trip. */
+const cheapTier = (p: Package) => p.tiers.reduce<Package["tiers"][number] | null>((m, t) => (!m || sale(t.prices.adult) < sale(m.prices.adult) ? t : m), null)
+
+export const tripTotal = (t: TripItems, adults: number, children: number) =>
+  t.tours.reduce((s, x) => s + tourTotal(x, adults, children), 0) +
+  t.packages.reduce((s, p) => {
+    const tier = cheapTier(p)
+    return s + (tier ? adults * sale(tier.prices.adult) + children * sale(tier.prices.child) : 0)
+  }, 0) +
+  t.cars.reduce((s, v) => s + v.pricePerDay, 0)
+
+/** One enquiry for everything in the trip. A tours-only trip keeps the day tour message. */
+export function tripMessage(t: TripItems, f: TourForm) {
+  if (!t.packages.length && !t.cars.length) return tourMessage(t.tours, f)
+  return [
+    "*New trip enquiry*",
+    "",
+    ...line("Name", f.name.trim()),
+    ...line("Mobile", f.mobile.trim()),
+    ...line("Email", f.email.trim()),
+    ...line("Date", day(f.date)),
+    ...line("Adults", f.adults),
+    ...(f.children > 0 ? line("Children", f.children) : []),
+    ...line("Pickup", f.pickup.trim()),
+    ...line("Notes", f.notes.trim()),
+    ...(t.packages.length ? ["", "*Packages:*", ...t.packages.flatMap((p, i) => {
+      const tier = cheapTier(p)
+      return [`${i + 1}. *${p.title}* (${durationLabel(p.days.length, p.nights)})`, ...(tier ? [`   from ${rupees(sale(tier.prices.adult))} per adult, ${tier.stars}★ hotels`] : [])]
+    })] : []),
+    ...(t.tours.length ? ["", "*Day tours:*", ...t.tours.flatMap((x, i) => [`${i + 1}. *${x.title}* (${x.location})`, `   ${times(f.adults, sale(x))}${f.children > 0 ? ` + ${times(f.children, x.childPrice ?? sale(x))}` : ""} = ${rupees(tourTotal(x, f.adults, f.children))}`])] : []),
+    ...(t.cars.length ? ["", "*Private cars:*", ...t.cars.flatMap((v, i) => [`${i + 1}. *${v.name}* (${v.seats} seats)`, `   from ${rupees(v.pricePerDay)} per day`])] : []),
+    "",
+    `*Estimated total: ${rupees(tripTotal(t, f.adults, f.children))}*`,
+    "_Packages are estimated at the lowest hotel tier and cars for one day._",
     NOTE,
   ].join("\n")
 }

@@ -91,7 +91,7 @@ function Shell({ me, onLogout }: { me: ReturnType<typeof staff.get>[number]; onL
       </header>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="flex flex-col justify-between p-5">
-          <SheetHeader className="p-0"><SheetTitle className="font-display text-3xl tracking-wide text-primary">{c.name}</SheetTitle></SheetHeader>
+          <SheetHeader className="p-0"><SheetTitle className="font-display text-3xl text-primary">{c.name}</SheetTitle></SheetHeader>
           <div className="flex-1 py-4">{nav}</div>
           {foot}
         </SheetContent>

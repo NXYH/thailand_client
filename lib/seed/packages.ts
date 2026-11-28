@@ -23,7 +23,7 @@ export const seedPackages: Package[] = [
   {
     id: "phuket-5d4n", title: "Phuket Experience", nights: 4, themes: ["Beach", "Family", "Island hopping"], badge: "🔥 Popular", flightIncluded: false, published: true, paymentPolicy,
     description: "Five easy days in Phuket. Two island days by boat, a morning in the old town, and time to rest by the pool. We handle every pickup, so you only need to turn up.",
-    images: ["/images/hero-phuket.jpg", "/images/phi-phi-1.jpg", "/images/james-bond-1.jpg"],
+    images: ["/images/pkg-phuket-1.jpg", "/images/hero-phuket-2.jpg", "/images/phi-phi-2.jpg"],
     days: [
       { n: 1, title: "Arrive in Phuket", summary: "We meet you at the airport and take you to your hotel. The evening is free for Patong beach and the night market.", meals: "Dinner on your own", overnight: "Overnight stay in Phuket", places: [
         p("Patong Beach", 7.8961, 98.2961, "Phuket's busiest beach, with a long sand front, shops and cafes. Sunset here is worth the short walk.", ["Sunset on the sand", "Evening walk along the promenade", "Dinner at a beach cafe"], ["/images/hero-phuket.jpg"], "Evening"),
@@ -61,7 +61,7 @@ export const seedPackages: Package[] = [
   {
     id: "phuket-krabi-6d5n", title: "Phuket + Krabi", nights: 5, themes: ["Beach", "Couples", "Islands"], flightIncluded: false, published: true, paymentPolicy,
     description: "Two coasts in six days. Start with Phuket's islands and bays, cross to Krabi by road, and spend the last days on quieter beaches with limestone cliffs behind them.",
-    images: ["/images/hero-krabi.jpg", "/images/krabi-1.jpg", "/images/phi-phi-1.jpg"],
+    images: ["/images/pkg-krabi-1.jpg", "/images/pkg-krabi-2.jpg", "/images/krabi-3.jpg"],
     days: [
       { n: 1, title: "Arrive in Phuket", summary: "Airport pickup, hotel check-in and an easy evening at Kata beach.", meals: "Dinner on your own", overnight: "Overnight stay in Phuket", places: [
         p("Kata Beach", 7.8199, 98.2987, "A wide, calm beach with soft sand, good for a first evening swim.", ["Sunset swim", "Dinner by the beach"], ["/images/hero-phuket.jpg"], "Evening"),
@@ -106,7 +106,7 @@ export const seedPackages: Package[] = [
   {
     id: "bangkok-pattaya-5d4n", title: "Bangkok + Pattaya", nights: 4, themes: ["City", "Culture", "Family"], flightIncluded: false, published: true, paymentPolicy,
     description: "Three nights in Bangkok for the temples, markets and river, then one night by the sea in Pattaya. A good first Thailand trip, especially with children or parents.",
-    images: ["/images/hero-bangkok.jpg", "/images/bangkok-1.jpg", "/images/hero-pattaya.jpg"],
+    images: ["/images/pkg-bangkok-1.jpg", "/images/pkg-bangkok-2.jpg", "/images/bangkok-2.jpg"],
     days: [
       { n: 1, title: "Arrive in Bangkok", summary: "Airport pickup and check-in. In the evening, take a short ride to Asiatique, a riverside night bazaar with a Ferris wheel.", meals: "Dinner on your own", overnight: "Bangkok", places: [
         p("Asiatique The Riverfront", 13.7044, 100.5033, "An old shipyard turned into a riverside market, with shops and food stalls.", ["Walk the riverfront", "Ride the Ferris wheel", "Veg dinner at a food court"], ["/images/market-3.jpg"], "Evening"),
@@ -147,7 +147,7 @@ export const seedPackages: Package[] = [
   {
     id: "grand-thailand-8d7n", title: "Grand Thailand", nights: 7, themes: ["Culture", "Beach", "Honeymoon", "Family"], badge: "🔥 Best seller", flightIncluded: false, published: true, paymentPolicy,
     description: "Eight days across the best of Thailand. Three nights in Bangkok for the temples and markets, then a flight to Phuket for four nights of islands, caves and slow beach days.",
-    images: ["/images/hero-bangkok.jpg", "/images/hero-phuket.jpg", "/images/james-bond-2.jpg"],
+    images: ["/images/hero-bangkok.jpg", "/images/pkg-phuket-2.jpg", "/images/james-bond-2.jpg"],
     days: [
       { n: 1, title: "Arrive in Bangkok", summary: "Airport pickup and check-in. An easy evening at Asiatique by the river.", meals: "Dinner on your own", overnight: "Bangkok", places: [
         p("Asiatique The Riverfront", 13.7044, 100.5033, "A riverside night bazaar in an old shipyard.", ["Walk the riverfront", "Ride the Ferris wheel"], ["/images/market-3.jpg"], "Evening"),

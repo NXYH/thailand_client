@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 const jitter = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 1800
 
 /** Cross-fading auto slideshow. Fills its box; pass size classes via className. Stays still with reduced motion. */
-export function Slideshow({ images, alt, className, imgClassName, interval = 4500, zoom, dots, labels, eager, dotsClassName }: {
+export function Slideshow({ images, alt, className, imgClassName, interval = 4500, zoom, dots, labels, eager, dotsClassName, hoverPlay }: {
   images: string[]
   alt: string
   className?: string
@@ -19,21 +19,25 @@ export function Slideshow({ images, alt, className, imgClassName, interval = 450
   labels?: string[] // caption per slide, shown with the dots
   eager?: boolean
   dotsClassName?: string
+  hoverPlay?: boolean // with a mouse, only advance while hovered (keeps a grid of cards still)
 }) {
   const n = images.length
   const [i, setI] = useState(0)
   const at = n ? i % n : 0
   const key = images.join()
+  const [over, setOver] = useState(false)
 
   useEffect(() => {
     if (n < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const id = setInterval(() => !document.hidden && setI((x) => (x + 1) % n), interval + jitter(key))
+    const mouse = hoverPlay && matchMedia("(hover: hover)").matches
+    if (mouse && !over) return
+    const id = setInterval(() => !document.hidden && setI((x) => (x + 1) % n), mouse ? 1400 : interval + jitter(key))
     return () => clearInterval(id)
-  }, [n, interval, key, i]) // `i` restarts the timer after a manual pick
+  }, [n, interval, key, i, hoverPlay, over]) // `i` restarts the timer after a manual pick
 
   if (!n) return <span className={cn("block bg-primary/10", className)} />
   return (
-    <div className={cn("relative overflow-hidden", className)}>
+    <div className={cn("relative overflow-hidden", className)} onPointerEnter={hoverPlay ? () => setOver(true) : undefined} onPointerLeave={hoverPlay ? () => { setOver(false); setI(0) } : undefined}>
       {images.map((src, k) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -49,7 +53,7 @@ export function Slideshow({ images, alt, className, imgClassName, interval = 450
         <div className={cn("absolute right-3 bottom-3 z-10 flex items-center gap-2 rounded-full bg-black/40 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm", dotsClassName)}>
           {labels?.[at] && <span aria-live="polite">{labels[at]}</span>}
           {images.map((_, k) => (
-            <button key={k} type="button" aria-label={`Show photo ${k + 1}`} aria-current={k === at} onClick={(e) => { e.preventDefault(); setI(k) }} className={cn("size-2 rounded-full transition-all", k === at ? "w-4 bg-white" : "bg-white/50 hover:bg-white/80")} />
+            <button key={k} type="button" aria-label={`Show photo ${k + 1}`} aria-current={k === at} onClick={(e) => { e.preventDefault(); setI(k) }} className={cn("relative size-2 rounded-full transition-all after:absolute after:-inset-2.5", k === at ? "w-5 bg-white" : "bg-white/55 hover:bg-white/80")} />
           ))}
         </div>
       )}

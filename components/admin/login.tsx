@@ -43,7 +43,7 @@ export function Login({ onLogin }: { onLogin: (id: string) => void }) {
       <Card className="w-full max-w-md">
         <CardContent>
           <form onSubmit={submit} className="grid gap-4">
-            <h1 className="font-display text-4xl tracking-wide">{first ? "Create the owner account" : "Admin login"}</h1>
+            <h1 className="font-display text-4xl">{first ? "Create the owner account" : "Admin login"}</h1>
             <div className="h-1 w-12 rounded-full bg-primary" />
             {first && <TextField label="Your name" value={name} onChange={setName} />}
             <TextField label="Email" type="email" value={email} onChange={setEmail} />
