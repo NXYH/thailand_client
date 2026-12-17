@@ -41,7 +41,7 @@ export const seedContact: Contact = {
   hours: "9:00 AM to 8:00 PM Thailand time, every day",
   whatsapp: { tours: "+66 81 234 5678", packages: "+66 81 234 5678", fleet: "+66 81 234 5678" },
   socials: { instagram: "https://instagram.com/", facebook: "https://facebook.com/", youtube: "https://youtube.com/" },
-  tatLicence: "",
+  tatLicence: "", gstPercent: 5,
   stats: { travellers: null, rating: null, years: null },
   listings: [
     { name: "Google Maps", rating: 4.8, url: "", sample: true },

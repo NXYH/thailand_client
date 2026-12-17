@@ -12,12 +12,16 @@ export const metadata: Metadata = {
   description: "Thailand day tours, holiday packages and private cars with driver for Indian travellers, priced in rupees, with help planning your trip on WhatsApp.",
 }
 
-export const viewport: Viewport = { themeColor: "#ffffff" }
+export const viewport: Viewport = { themeColor: "#fcf6e8" }
+
+// Runs before paint so a saved dark theme never flashes cream first.
+const themeScript = `try{if(localStorage.theme==="dark")document.documentElement.classList.add("dark")}catch{}`
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={cn("antialiased", jakarta.variable)}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={cn("antialiased", jakarta.variable)}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}
         <Toaster position="top-center" />
       </body>

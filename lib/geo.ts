@@ -26,3 +26,6 @@ export function parseCoords(s: string): { lat: number; lng: number } | null {
   const lat = Number(m[1]), lng = Number(m[2])
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null
 }
+
+/** Opens the point in Google Maps. A plain link, so no API key. Null for a place with no pin. */
+export const mapsUrl = (p: { lat: number; lng: number }) => (p.lat === 0 && p.lng === 0 ? null : `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`)

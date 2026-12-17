@@ -43,6 +43,12 @@ function Editor({ item, save, cancel }: { item: DayTour; save: (t: DayTour) => v
           <ListField label="Inclusions" value={t.inclusions} onChange={(inclusions) => set({ inclusions })} />
           <ListField label="Exclusions" value={t.exclusions} onChange={(exclusions) => set({ exclusions })} />
         </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ListField label="What to bring" value={t.bring ?? []} onChange={(bring) => set({ bring })} placeholder="Swimwear and a towel" />
+          <ListField label="Health advisories" value={t.advisories ?? []} onChange={(advisories) => set({ advisories })} placeholder="Not suitable for guests with heart conditions" />
+        </div>
+        <TextField label="Booked count (optional)" value={t.booked ?? ""} onChange={(booked) => set({ booked: booked || undefined })} hint="Shown as “Booked 500+ times”. Type the figure, e.g. 500+. Leave empty to hide." />
+        <Toggle label="This is a show (appears under “Add a show”)" checked={t.kind === "show"} onChange={(on) => set({ kind: on ? "show" : undefined })} />
         <div className="grid gap-2">
           <h3 className="font-semibold">Stops</h3>
           <PlacesField value={t.stops} onChange={(stops) => set({ stops })} />

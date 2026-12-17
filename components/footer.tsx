@@ -42,7 +42,7 @@ export function Footer() {
   ]
   const rows = all.filter((r) => r[2].trim()) // hide empty rows
   return (
-    <footer className="relative mt-20 bg-[#106482] bg-linear-to-b from-[#106482] from-60% to-[#0d5470] text-white sm:mt-32">
+    <footer className="relative mt-20 print:hidden bg-[#106482] bg-linear-to-b from-[#106482] from-60% to-[#0d5470] text-white sm:mt-32">
       <Shoreline />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>

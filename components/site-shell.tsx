@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, Luggage, Menu, MessageCircle, Phone } from "lucide-react"
+import { ArrowRight, Luggage, Menu, MessageCircle, Moon, Phone, Sun } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -17,7 +17,12 @@ import { contact, fleet, packages, tours } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 const nav = [["/", "Home"], ["/tours", "Day tours"], ["/packages", "Packages"], ["/fleet", "Fleet"], ["/blog", "Blog"], ["/testimonials", "Testimonials"], ["/about", "About"], ["/contact", "Contact"]]
-const big = [["/tours", "Day tours", "/images/tile-tours.jpg"], ["/packages", "Packages", "/images/tile-packages.jpg"], ["/fleet", "Fleet", "/images/tile-cars.jpg"]]
+const big = [["/tours", "Day tours", "/images/tile-tours.webp"], ["/packages", "Packages", "/images/tile-packages.webp"], ["/fleet", "Fleet", "/images/tile-cars.webp"]]
+
+const flipTheme = () => {
+  const dark = document.documentElement.classList.toggle("dark")
+  try { localStorage.theme = dark ? "dark" : "light" } catch {}
+}
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const c = contact.use()
@@ -31,7 +36,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const [trip, setTrip] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const clear = path === "/" && !scrolled // transparent over the hero
-  const detail = /^\/(packages|tours)\/./.test(path) // detail pages bring their own bottom bar
+  const detail = /^\/(packages|tours|quote)\/./.test(path) // detail pages bring their own bottom bar
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24)
@@ -51,7 +56,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <title>{`${c.name}: ${c.tagline}`}</title>
-      <header className={cn("top-0 z-30 w-full transition-[background-color,box-shadow,color] duration-300", path === "/" ? "fixed" : "sticky", clear ? "bg-transparent text-white" : "bg-white/90 text-foreground shadow-[0_1px_0_rgb(16_38_58/0.08)] backdrop-blur-md")}>
+      <header className={cn("top-0 z-30 w-full print:hidden transition-[background-color,box-shadow,color] duration-300", path === "/" ? "fixed" : "sticky", clear ? "bg-transparent text-white" : "bg-background/85 text-foreground shadow-[0_1px_0_rgb(16_38_58/0.08)] backdrop-blur-md")}>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="-ml-2 size-11 hover:bg-transparent md:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
@@ -72,7 +77,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <span className="hidden lg:inline">My trip</span>
               {count > 0 && <span key={count} className="pop grid size-5 place-items-center rounded-full bg-sun text-xs font-bold text-ink max-lg:absolute max-lg:top-0.5 max-lg:right-0.5">{count}</span>}
             </button>
-            <Link href="/contact" className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex", clear && "bg-white text-primary hover:bg-white/90")}>
+            <button type="button" aria-label="Switch between day and dark blue theme" onClick={flipTheme} className={cn("grid size-11 place-items-center rounded-full transition-colors active:scale-95", clear ? "hover:bg-white/15" : "hover:bg-secondary")}>
+              <Moon className="size-5 dark:hidden" />
+              <Sun className="hidden size-5 dark:block" />
+            </button>
+            <Link href="/contact" className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex", clear && "bg-white text-[#106482] hover:bg-white/90")}>
               Contact
             </Link>
           </div>
@@ -81,7 +90,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" showCloseButton={false} className="w-[84%] gap-0 p-0 sm:max-w-sm">
-          <div className="relative h-44 shrink-0 bg-cover bg-center" style={{ backgroundImage: "linear-gradient(to top,rgb(11 63 84/.85),rgb(11 63 84/.1)),url(/images/hero-phuket.jpg)" }}>
+          <div className="relative h-44 shrink-0 bg-cover bg-center" style={{ backgroundImage: "linear-gradient(to top,rgb(11 63 84/.85),rgb(11 63 84/.1)),url(/images/hero-phuket.webp)" }}>
             <SheetClose render={<button aria-label="Close menu" className="absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-white/20 text-2xl text-white backdrop-blur-sm" />}>×</SheetClose>
             <SheetTitle className="absolute bottom-4 left-5 font-display text-4xl text-white">
               Where to <em className="text-sun not-italic">next?</em>
@@ -101,7 +110,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={path === href ? "page" : undefined} className="block py-3 text-lg aria-[current=page]:font-semibold aria-[current=page]:text-primary">{label}</Link>
             ))}
           </div>
-          <div className="flex items-center justify-between gap-3 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="flex items-center justify-between gap-3 border-t bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <p className="leading-tight"><span className="block font-semibold">Planning a trip?</span><span className="text-sm text-muted-foreground">We&apos;d love to help</span></p>
             <div className="flex gap-2">
               {c.phone.trim() && <a href={tel} aria-label="Call us" className="grid size-12 place-items-center rounded-full bg-secondary text-primary"><Phone className="size-5" /></a>}
@@ -117,7 +126,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
       {/* One bottom dock: the trip when it has something in it, otherwise a small WhatsApp button. */}
       {!detail && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-end px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-end print:hidden px-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
           {count > 0 ? (
             <button type="button" onClick={() => setTrip(true)} className="rise pointer-events-auto mx-auto flex w-full max-w-md items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-5 text-left text-white shadow-lift transition-transform active:scale-[0.98]">
               <Luggage className="size-5 shrink-0 text-sun" />

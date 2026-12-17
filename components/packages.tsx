@@ -1,21 +1,23 @@
 "use client"
 
-import { Plane } from "lucide-react"
+import { Check, MapPin, Plane } from "lucide-react"
 import { useState } from "react"
 
 import { AddToTrip } from "@/components/add-to-trip"
 import { Mosaic } from "@/components/gallery"
 import { Itinerary, type Stop } from "@/components/itinerary"
-import { Badge, Chip, PageHeader, Pills, PriceTag, ProductCard, SectionHeading, surface, WhatsAppButton } from "@/components/kit"
+import { Badge, Booked, Chip, PageHeader, Pills, PriceTag, ProductCard, SectionHeading, surface, WhatsAppButton } from "@/components/kit"
 import { PackageQuoteForm } from "@/components/package-quote-form"
 import { Reveal } from "@/components/reveal"
-import { Covered, DetailSkeleton, NotFound } from "@/components/tours"
+import { Slideshow } from "@/components/slideshow"
+import { Covered, DetailSkeleton, KnowBefore, NotFound, ShowsRail } from "@/components/tours"
 import { buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { pkgKey } from "@/lib/cart"
 import { cheapestTier, durationLabel, rupees, sale } from "@/lib/quote"
 import { contact, packages } from "@/lib/store"
 import { AGES, type Addon, type Package } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 const route = (p: Package) => [...new Set(p.days.flatMap((d) => d.places.map((x) => x.name)))]
 const dur = (p: Package) => durationLabel(p.days.length, p.nights)
@@ -43,7 +45,7 @@ export function PackagesList() {
             <ProductCard
               key={p.id} vt={`pkg-${p.id}`} href={`/packages/${p.id}`} images={p.images} badge={p.badge} eyebrow={dur(p)} title={p.title}
               meta={<><span className="line-clamp-2 w-full">{shortRoute(p)}</span><Chip icon={<Plane className="size-3.5" />}>{flight(p)}</Chip>{p.themes.slice(0, 2).map((t) => <Chip key={t}>{t}</Chip>)}</>}
-              price={<PriceTag from {...cheapestTier(p)} />}
+              booked={p.booked} price={<PriceTag from {...cheapestTier(p)} />}
             >
               <AddToTrip id={pkgKey(p.id)} name={p.title} compact />
             </ProductCard>
@@ -60,8 +62,10 @@ function AddonCard({ a }: { a: Addon }) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={surface + " group overflow-hidden text-left transition duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-lift active:scale-[0.985]"}>
+        <span className="block overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {a.image && <img src={a.image} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />}
+        {a.image && <img src={a.image} alt="" loading="lazy" className="slide-zoom aspect-[4/3] w-full object-cover" />}
+        </span>
         <span className="block p-4">
           <span className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">{a.type}</span>
           <span className="block font-semibold">{a.name}</span>
@@ -84,6 +88,9 @@ function AddonCard({ a }: { a: Addon }) {
   )
 }
 
+const pickable = "transition duration-300 aria-pressed:ring-2 aria-pressed:ring-primary data-on:ring-2 data-on:ring-primary"
+const Picked = ({ on }: { on: boolean }) => (on ? <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-primary"><Check className="size-4" /> Chosen</span> : null)
+
 function toStops(p: Package): Stop[] {
   // A day with no places gets a 0,0 placeholder, which the map drops, so numbering still matches DAY n.
   const none = { id: "", name: "", lat: 0, lng: 0, description: "", activities: [], images: [] }
@@ -101,11 +108,15 @@ export function PackageDetail({ id }: { id: string }) {
   const ready = packages.useReady()
   const phone = contact.use().whatsapp.packages
   const [pick, setPick] = useState<3 | 4 | 5 | null>(null)
+  const [hotelPick, setHotelPick] = useState<Record<string, string>>({}) // city -> hotel name; empty means any hotel of the tier
   if (!pkg) return ready ? <NotFound what="Package" href="/packages" back="See all packages" /> : <DetailSkeleton />
 
   const stars = pick && pkg.tiers.some((t) => t.stars === pick) ? pick : (pkg.tiers[0]?.stars ?? 3)
   const tier = pkg.tiers.find((t) => t.stars === stars)
   const hotels = pkg.hotels.filter((h) => h.stars === stars)
+  const cities = [...new Set(hotels.map((h) => h.city))]
+  // A pick only counts while that hotel is in the chosen tier.
+  const picks = Object.fromEntries(cities.flatMap((c) => (hotels.some((h) => h.city === c && h.name === hotelPick[c]) ? [[c, hotelPick[c]!]] : [])))
   const pics = [...new Set([...pkg.images, ...pkg.days.flatMap((d) => d.places.flatMap((x) => x.images))])]
   // One control for the hotel tier, wherever it appears.
   const tierPills = pkg.tiers.length >= 2 && <Pills label="Hotel tier" value={stars} onChange={setPick} options={pkg.tiers.map((t) => ({ value: t.stars, label: `${t.stars}★ hotels` }))} />
@@ -120,6 +131,7 @@ export function PackageDetail({ id }: { id: string }) {
             <div className="mb-3 flex flex-wrap items-center gap-2">
               {pkg.badge && <Badge>{pkg.badge}</Badge>}
               <span className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">{dur(pkg)} · Package</span>
+              <Booked n={pkg.booked} />
             </div>
             <h1 className="rise font-display text-[2.5rem] sm:text-6xl">{pkg.title}</h1>
             <p className="mt-3 text-lg text-muted-foreground">{shortRoute(pkg, 6)}</p>
@@ -140,23 +152,43 @@ export function PackageDetail({ id }: { id: string }) {
             <Covered inc={pkg.inclusions} exc={pkg.exclusions} />
           </section>
 
+          <KnowBefore bring={pkg.bring} advisories={pkg.advisories} />
+
           <section>
-            <SectionHeading title="Where you'll stay" sub="Pick a hotel level. Prices below follow it." />
+            <SectionHeading title="Where you'll stay" sub="Pick a hotel level, then a hotel in each city, or leave it to us." />
             {tierPills && <div className="mb-5">{tierPills}</div>}
-            <Reveal key={stars} stagger data-testid="hotels" className="grid gap-4 sm:grid-cols-2">
-              {hotels.map((h) => (
-                <div key={h.id} className={surface + " overflow-hidden"}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {h.image && <img src={h.image} alt={h.name} loading="lazy" className="aspect-[16/10] w-full object-cover" />}
-                  <div className="space-y-1 p-4">
-                    <p className="font-semibold">{h.name}</p>
-                    <p className="text-sm text-muted-foreground">{h.stars}★ · {h.city} · {h.nights} {h.nights === 1 ? "night" : "nights"}</p>
-                    <p className="text-sm">{h.amenities.join(" · ")}</p>
+            <div data-testid="hotels" className="space-y-8">
+              {cities.map((city) => {
+                const inCity = hotels.filter((h) => h.city === city)
+                const choose = (name: string) => setHotelPick((m) => ({ ...m, [city]: name }))
+                return (
+                  <div key={city}>
+                    <h3 className="mb-3 text-lg font-semibold">{city} <span className="font-normal text-muted-foreground">· {inCity[0]!.nights} {inCity[0]!.nights === 1 ? "night" : "nights"}</span></h3>
+                    <Reveal key={stars} stagger className="grid gap-4 sm:grid-cols-2">
+                      <button type="button" aria-pressed={!picks[city]} onClick={() => choose("")} className={cn(surface, pickable, "flex flex-col justify-center gap-1 p-5 text-left")}>
+                        <span className="font-semibold">Any {stars}★ hotel, best available</span>
+                        <span className="text-sm text-muted-foreground">We book the best {stars}★ hotel free on your dates and confirm it with you.</span>
+                        <Picked on={!picks[city]} />
+                      </button>
+                      {inCity.map((h) => (
+                        <div key={h.id} className={cn(surface, pickable, "overflow-hidden")} data-on={picks[city] === h.name || undefined}>
+                          <Slideshow images={[h.image, ...(h.images ?? [])].filter(Boolean)} alt={h.name} dots hoverPlay className="aspect-[16/10] bg-muted" />
+                          <div className="space-y-1 p-4">
+                            <p className="font-semibold">{h.name}</p>
+                            <p className="text-sm text-muted-foreground">{h.stars}★ · {h.amenities.join(" · ")}</p>
+                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.name} ${h.city} Thailand`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"><MapPin className="size-4" />View on Google Maps</a>
+                            <button type="button" aria-pressed={picks[city] === h.name} onClick={() => choose(h.name)} className={cn(buttonVariants({ variant: picks[city] === h.name ? "default" : "outline", size: "sm" }), "flex w-full")}>
+                              {picks[city] === h.name ? <><Check /> Chosen</> : "Choose this hotel"}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </Reveal>
                   </div>
-                </div>
-              ))}
-              {!hotels.length && <p className="text-muted-foreground">Hotels for this tier are confirmed on WhatsApp.</p>}
-            </Reveal>
+                )
+              })}
+              {hotels.length > 0 ? <p className="text-sm text-muted-foreground">If the hotel you choose is full, we offer a similar {stars}★ hotel in the same city and confirm with you first.</p> : <p className="text-muted-foreground">Hotels for this tier are confirmed on WhatsApp.</p>}
+            </div>
           </section>
 
           {tier && (
@@ -186,13 +218,15 @@ export function PackageDetail({ id }: { id: string }) {
           {pkg.addons.length > 0 && (
             <section>
               <SectionHeading title="Optional add-ons" sub="Make the trip yours. Tick any you like in the quote form." />
-              <div className="rail">{pkg.addons.map((a) => <AddonCard key={a.id} a={a} />)}</div>
+              <Reveal stagger className="rail">{pkg.addons.map((a) => <AddonCard key={a.id} a={a} />)}</Reveal>
             </section>
           )}
 
+          <ShowsRail />
+
           <section id="quote" className="scroll-mt-24">
             <SectionHeading title="Get your quote" sub="Tell us who is travelling. You see the total as you go." />
-            <PackageQuoteForm pkg={pkg} phone={phone} stars={stars} tierPills={tierPills} />
+            <PackageQuoteForm pkg={pkg} phone={phone} stars={stars} tierPills={tierPills} hotels={picks} />
           </section>
         </div>
 
@@ -208,7 +242,7 @@ export function PackageDetail({ id }: { id: string }) {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
         {tier && <PriceTag from price={tier.prices.adult.price} discountPrice={null} />}
         <a href="#quote" className={buttonVariants({ variant: "sun", size: "lg" }) + " font-semibold"}>Get your quote</a>
       </div>

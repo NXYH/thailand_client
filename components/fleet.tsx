@@ -1,112 +1,157 @@
 "use client"
 
-import { Luggage, Users } from "lucide-react"
+import { ArrowRight, Luggage, Users } from "lucide-react"
 import { useState } from "react"
 
 import { AddToTrip } from "@/components/add-to-trip"
-import { Chip, PriceTag, Stepper, surface, WhatsAppButton } from "@/components/kit"
+import { Chip, Pills, PriceTag, Stepper, surface, WhatsAppButton } from "@/components/kit"
+import { useQuoteSender } from "@/components/quote-ready"
 import { Reveal } from "@/components/reveal"
-import { carKey } from "@/lib/cart"
 import { Slideshow } from "@/components/slideshow"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { contact, fleet } from "@/lib/store"
-import { fitsGroup, fleetMessage, validateFleet, type FleetForm } from "@/lib/quote"
-import type { Vehicle } from "@/lib/types"
+import { Textarea } from "@/components/ui/textarea"
+import { carKey } from "@/lib/cart"
+import { CLASSES, fitsGroup, PREMIUM_MAX, rupees, SERVICES, transferPrice, transferQuote, validateTransfer, vehicleClassFor, type Errors, type TransferForm } from "@/lib/quote"
+import { contact, fleet, transfers } from "@/lib/store"
 
-const EMPTY: FleetForm = { name: "", mobile: "", email: "", people: 2, boarding: "", dropoff: "", days: 1, date: "" }
-
-const Photos = ({ v }: { v: Vehicle }) => <Slideshow images={v.images} alt={v.name} dots hoverPlay className="aspect-[16/10] bg-muted" />
+const EMPTY: TransferForm = { name: "", mobile: "", email: "", service: "airport", pickup: "", zone: "", date: "", time: "", adults: 2, kids: 0, days: 1, premium: false, remarks: "" }
+const PICKUP: Record<TransferForm["service"], string> = { airport: "e.g. Phuket Airport (HKT)", hotel: "e.g. your hotel in Patong", driver: "e.g. your hotel in Patong" }
+const today = () => new Date().toLocaleDateString("en-CA")
+const select = "h-12 w-full rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
 
 export function FleetBrowser() {
   const vehicles = fleet.use()
-  const wa = contact.use().whatsapp.fleet
-  const [form, setForm] = useState<FleetForm>(EMPTY)
-  const [errors, setErrors] = useState<Partial<Record<string, string>>>({})
+  const cfg = transfers.use()
+  const { whatsapp, gstPercent } = contact.use()
+  const send = useQuoteSender()
+  const [f, setF] = useState<TransferForm>(EMPTY)
+  const [errors, setErrors] = useState<Errors>({})
 
-  const set = <K extends keyof FleetForm>(k: K, v: FleetForm[K]) => setForm((f) => ({ ...f, [k]: v }))
-  const num = (k: "people" | "days") => (e: React.ChangeEvent<HTMLInputElement>) => set(k, e.target.valueAsNumber || 0)
-  const shown = fitsGroup(vehicles, form.people)
+  const set = <K extends keyof TransferForm>(k: K, v: TransferForm[K]) => setF((p) => ({ ...p, [k]: v }))
+  const pax = f.adults + f.kids
+  const cls = vehicleClassFor(pax, f.premium)
+  const price = transferPrice(cfg, f)
+  const shown = fitsGroup(vehicles, pax)
+  const driver = f.service === "driver"
 
-  const check = () => {
-    const e = validateFleet(form)
+  const submit = () => {
+    const e = validateTransfer(f)
     setErrors(e)
     const first = Object.keys(e)[0]
     if (first) {
       const el = document.getElementById(`fleet-${first}`)
       el?.scrollIntoView({ behavior: "smooth", block: "center" })
       el?.focus({ preventScroll: true })
+      return
     }
-    return !first
+    send(transferQuote(cfg, f, gstPercent, whatsapp.fleet))
   }
 
-  const field = (k: keyof FleetForm, label: string, props: React.ComponentProps<"input">) => (
+  const err = (k: string) => errors[k] && <p role="alert" className="text-sm text-destructive">{errors[k]}</p>
+  const field = (k: "pickup" | "date" | "time" | "name" | "mobile" | "email", label: string, props: React.ComponentProps<"input">) => (
     <div className="space-y-1.5">
       <Label htmlFor={`fleet-${k}`}>{label}</Label>
-      <Input id={`fleet-${k}`} aria-invalid={!!errors[k]} {...props} />
-      {errors[k] && <p role="alert" className="text-sm text-destructive">{errors[k]}</p>}
+      <Input id={`fleet-${k}`} aria-invalid={!!errors[k]} value={f[k]} onChange={(e) => set(k, e.target.value)} {...props} />
+      {err(k)}
     </div>
   )
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[22rem_1fr] lg:items-start">
-      {/* On a phone the cars come first; these details are only needed to send the request. */}
-      <form id="fleet-form" onSubmit={(e) => e.preventDefault()} noValidate className={surface + " order-last scroll-mt-24 space-y-4 p-6 lg:sticky lg:top-24 lg:order-first"}>
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[24rem_1fr] lg:items-start">
+      <form id="fleet-form" onSubmit={(e) => e.preventDefault()} noValidate className={surface + " scroll-mt-24 space-y-4 p-5 sm:p-6 lg:sticky lg:top-24"}>
         <div>
-          <h2 className="font-display text-2xl">Your trip details</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Fill this once, then tap “Get quote” on any car.</p>
+          <h2 className="font-display text-2xl">Book a transfer</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Fixed prices. We pick the right vehicle for your group.</p>
+        </div>
+        <Pills label="Service" value={f.service} onChange={(v) => set("service", v)} options={SERVICES.map((s) => ({ value: s.key, label: s.label }))} className="-mx-1" />
+        {field("pickup", "Pick-up point", { placeholder: PICKUP[f.service] })}
+        <div className="space-y-1.5">
+          <Label htmlFor="fleet-zone">{driver ? "Area" : "Drop-off area"}</Label>
+          <select id="fleet-zone" className={select} aria-invalid={!!errors.zone} value={f.zone} onChange={(e) => set("zone", e.target.value)}>
+            <option value="">Choose an area</option>
+            {cfg.zones.map((z) => <option key={z}>{z}</option>)}
+          </select>
+          {err("zone")}
         </div>
         <div className="grid grid-cols-2 gap-3">
-          {field("people", "People", { type: "number", inputMode: "numeric", min: 1, value: form.people || "", onChange: num("people") })}
-          {field("days", "Days", { type: "number", inputMode: "numeric", min: 1, value: form.days || "", onChange: num("days") })}
+          {field("date", "Travel date", { type: "date", min: today() })}
+          {field("time", "Time", { type: "time" })}
         </div>
-        {field("date", "Travel date", { type: "date", value: form.date, onChange: (e) => set("date", e.target.value) })}
-        {field("boarding", "Pickup point", { value: form.boarding, onChange: (e) => set("boarding", e.target.value), placeholder: "e.g. Phuket Airport" })}
-        {field("dropoff", "Drop-off point", { value: form.dropoff, onChange: (e) => set("dropoff", e.target.value), placeholder: "e.g. Patong hotel" })}
-        {field("name", "Your name", { value: form.name, onChange: (e) => set("name", e.target.value), autoComplete: "name" })}
-        {field("mobile", "Mobile", { type: "tel", inputMode: "tel", value: form.mobile, onChange: (e) => set("mobile", e.target.value), autoComplete: "tel" })}
-        {field("email", "Email (optional)", { type: "email", inputMode: "email", value: form.email, onChange: (e) => set("email", e.target.value), autoComplete: "email" })}
+        <div className="grid gap-3">
+          <div id="fleet-adults" tabIndex={-1}><Stepper label="Adults" min={1} value={f.adults} onChange={(n) => set("adults", n)} /></div>
+          <Stepper label="Kids (each needs a seat)" value={f.kids} onChange={(n) => set("kids", n)} />
+          {driver && <div id="fleet-days" tabIndex={-1}><Stepper label="Days" min={1} value={f.days} onChange={(n) => set("days", n)} /></div>}
+          {err("adults")}
+        </div>
+
+        {cls ? (
+          <div className="rounded-2xl bg-sand p-4" aria-live="polite">
+            <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">Your vehicle</p>
+            <p data-testid="fleet-class" className="font-semibold">{CLASSES.find((c) => c.key === cls)!.label} <span className="font-normal text-muted-foreground">for {pax} {pax === 1 ? "passenger" : "passengers"}</span></p>
+            {pax <= PREMIUM_MAX && (
+              <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3">
+                <input type="checkbox" checked={f.premium} onChange={(e) => set("premium", e.target.checked)} className="size-5 accent-primary" />
+                <span>Upgrade to a premium car</span>
+              </label>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-sand p-4">
+            <p className="font-semibold">Groups above 10 need more than one vehicle</p>
+            <p className="mt-1 mb-3 text-sm text-muted-foreground">Message us and we will arrange them together.</p>
+            <WhatsAppButton phone={whatsapp.fleet} variant="solid" label="Message us" text={`Hi, I need transport for a group of ${pax} people.`} />
+          </div>
+        )}
+
+        {field("name", "Your name", { autoComplete: "name" })}
+        {field("mobile", "Contact number", { type: "tel", inputMode: "tel", autoComplete: "tel" })}
+        {field("email", "Email (optional)", { type: "email", inputMode: "email", autoComplete: "email" })}
+        <div className="space-y-1.5">
+          <Label htmlFor="fleet-remarks">Remarks (optional)</Label>
+          <Textarea id="fleet-remarks" value={f.remarks} placeholder="Flight number, child seat, extra luggage..." onChange={(e) => set("remarks", e.target.value)} />
+        </div>
+
+        {cls && (
+          <div className="-mx-5 -mb-5 flex flex-wrap items-center justify-between gap-3 rounded-b-3xl bg-sand px-5 py-4 sm:-mx-6 sm:-mb-6 sm:px-6">
+            <p className="leading-tight">
+              <span className="block text-xs text-muted-foreground">{f.zone ? `Fixed price, plus ${gstPercent}% GST` : "Choose an area to see the price"}</span>
+              <span key={price} data-testid="fleet-price" className="rise block font-display text-2xl tabular-nums">{!f.zone ? "–" : price ? rupees(price) : "On request"}</span>
+            </p>
+            <Button type="button" variant="sun" size="lg" className="font-semibold" onClick={submit}>Get my quote <ArrowRight /></Button>
+          </div>
+        )}
       </form>
 
       <div>
-        <div className="mb-5 lg:hidden"><Stepper label="How many people?" min={1} value={form.people} onChange={(n) => set("people", n)} /></div>
-        <p className="mb-4 min-h-6 font-medium" aria-live="polite">
-          {form.people >= 1 && shown.length > 0 && `${shown.length} ${shown.length === 1 ? "vehicle fits" : "vehicles fit"} ${form.people} ${form.people === 1 ? "person" : "people"}`}
+        <h2 className="font-display text-2xl">Our fleet</h2>
+        <p className="mt-1 mb-5 min-h-6 text-muted-foreground" aria-live="polite">
+          {shown.length > 0 ? `${shown.length} ${shown.length === 1 ? "vehicle fits" : "vehicles fit"} ${pax} ${pax === 1 ? "person" : "people"}. Hire one by the day with a driver.` : "No single vehicle fits this group."}
         </p>
-        {shown.length === 0 ? (
-          <div className="rounded-3xl bg-sand p-8 text-center">
-            <p className="font-display text-3xl">Need a bigger group?</p>
-            <p className="mt-1 mb-5 text-muted-foreground">We can arrange several vehicles together.</p>
-            <WhatsAppButton phone={wa} variant="solid" size="lg" label="Message us" text={`Hi, I need vehicles for a group of ${form.people} people.`} />
-          </div>
-        ) : (
-          <Reveal key={shown.map((v) => v.id).join()} stagger className="grid gap-6 sm:grid-cols-2">
-            {shown.map((v) => (
-              <article key={v.id} data-testid="vehicle" className={surface + " flex flex-col overflow-hidden"}>
-                <Photos v={v} />
-                <div className="flex flex-1 flex-col gap-3 p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">{v.type}</p>
-                      <h3 className="text-lg font-semibold">{v.name}</h3>
-                    </div>
-                    <PriceTag from price={v.pricePerDay} discountPrice={null} unit="/ day" />
+        <Reveal key={shown.map((v) => v.id).join()} stagger className="grid gap-6 sm:grid-cols-2">
+          {shown.map((v) => (
+            <article key={v.id} data-testid="vehicle" className={surface + " flex flex-col overflow-hidden"}>
+              <Slideshow images={v.images} alt={v.name} dots hoverPlay className="aspect-[16/10] bg-muted" />
+              <div className="flex flex-1 flex-col gap-3 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">{v.type}</p>
+                    <h3 className="text-lg font-semibold">{v.name}</h3>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Chip icon={<Users className="size-4" />}>{v.seats} seats</Chip>
-                    <Chip icon={<Luggage className="size-4" />}>{v.bags} bags</Chip>
-                    {v.features.slice(0, 2).map((f) => <Chip key={f}>{f}</Chip>)}
-                    {v.features.length > 2 && <Chip>+{v.features.length - 2} more</Chip>}
-                  </div>
-                  <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
-                    <AddToTrip id={carKey(v.id)} name={v.name} />
-                    <WhatsAppButton phone={wa} variant="solid" label="Get quote" onBeforeOpen={check} text={() => fleetMessage(v, form)} />
-                  </div>
+                  <PriceTag from price={v.pricePerDay} discountPrice={null} unit="/ day" />
                 </div>
-              </article>
-            ))}
-          </Reveal>
-        )}
+                <div className="flex flex-wrap gap-2">
+                  <Chip icon={<Users className="size-4" />}>{v.seats} seats</Chip>
+                  <Chip icon={<Luggage className="size-4" />}>{v.bags} bags</Chip>
+                  {v.features.slice(0, 2).map((x) => <Chip key={x}>{x}</Chip>)}
+                  {v.features.length > 2 && <Chip>+{v.features.length - 2} more</Chip>}
+                </div>
+                <AddToTrip id={carKey(v.id)} name={v.name} className="mt-auto w-full" />
+              </div>
+            </article>
+          ))}
+        </Reveal>
       </div>
     </div>
   )

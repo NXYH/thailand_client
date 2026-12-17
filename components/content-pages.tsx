@@ -62,7 +62,7 @@ export function AboutPage() {
       <PageHeader eyebrow="About us" title="Thailand, planned by people who do it every day." />
       <div className={wrap}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/about-team.jpg" alt="Temple hall at Wat Chedi Luang, Chiang Mai" className="mb-12 aspect-[16/9] w-full rounded-3xl object-cover sm:aspect-[21/9]" />
+      <img src="/images/about-team.webp" alt="Temple hall at Wat Chedi Luang, Chiang Mai" className="mb-12 aspect-[16/9] w-full rounded-3xl object-cover sm:aspect-[21/9]" />
       <p className="max-w-3xl font-display text-2xl leading-snug! font-medium! sm:text-3xl">{c.about}</p>
       <p className="mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground">
         We are a local travel company. We curate day tours, build seamless holiday packages and run a fleet of private cars, so you deal with one team for the whole trip.

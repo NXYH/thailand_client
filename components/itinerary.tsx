@@ -1,10 +1,12 @@
 "use client"
 
-import { BedDouble, ChevronDown, Clock, Utensils } from "lucide-react"
+import { BedDouble, ChevronDown, Clock, MapPin, Utensils } from "lucide-react"
 import { useRef, useState } from "react"
 
 import { Gallery } from "@/components/gallery"
 import { ItineraryMap } from "@/components/itinerary-map"
+import { Reveal } from "@/components/reveal"
+import { mapsUrl } from "@/lib/geo"
 import type { Place } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -39,21 +41,30 @@ function useHoverOpen(initial: number[]) {
   return { open, show, toggle, hover }
 }
 
+// Stops sit alternately high and low along one curved line. The line draws and the stops appear one by one
+// when the strip scrolls into view; on a phone it scrolls sideways.
+const W = 132, H = 92
+const sx = (i: number) => W * i + W / 2
+const sy = (i: number) => (i % 2 ? 62 : 22)
+
 function RouteStrip({ names }: { names: string[] }) {
-  if (!names.length) return null
-  const dot = <span className="relative z-10 size-3.5 rounded-full border-2 border-white bg-primary shadow ring-1 ring-primary" />
+  const n = names.length
+  if (n < 2) return null
+  const d = names.map((_, i) => (i === 0 ? `M ${sx(0)} ${sy(0)}` : `C ${sx(i - 1) + W / 2} ${sy(i - 1)}, ${sx(i) - W / 2} ${sy(i)}, ${sx(i)} ${sy(i)}`)).join(" ")
   return (
-    <div className="mb-8 hidden sm:block">
-      <div className="relative flex">
-        <div className="absolute top-[7px] h-0.5 bg-primary/60" style={{ left: `${50 / names.length}%`, right: `${50 / names.length}%` }} />
-        {names.map((n, i) => (
-          <div key={i} className="flex flex-1 flex-col items-center gap-1.5 px-1 text-center">
-            {dot}
-            <span className="line-clamp-2 text-xs leading-tight">{n}</span>
+    <Reveal className="route -mx-4 mb-8 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <div aria-hidden className="relative mx-auto" style={{ width: n * W, height: H + 48, ["--n" as string]: n }}>
+        <svg width={n * W} height={H} className="absolute top-0 left-0">
+          <path d={d} pathLength={1} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1" className="route-line" />
+        </svg>
+        {names.map((name, i) => (
+          <div key={i} className="route-stop absolute flex flex-col items-center gap-1.5 text-center" style={{ left: W * i, top: sy(i) - 14, width: W, ["--i" as string]: i }}>
+            <span className="grid size-7 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground ring-4 ring-background">{i + 1}</span>
+            <span className="line-clamp-2 px-1.5 text-xs leading-tight">{name}</span>
           </div>
         ))}
       </div>
-    </div>
+    </Reveal>
   )
 }
 
@@ -72,6 +83,9 @@ function Body({ stop }: { stop: Stop }) {
         </ul>
       )}
       <Gallery images={place.images} alt={place.name || stop.title} />
+      {!stop.children?.length && mapsUrl(place) && (
+        <a href={mapsUrl(place)!} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"><MapPin className="size-4" />Open in Google Maps</a>
+      )}
       {stop.chips && stop.chips.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {stop.chips.map((c, i) => {

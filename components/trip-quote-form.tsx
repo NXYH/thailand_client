@@ -1,13 +1,16 @@
 "use client"
 
+import { ArrowRight } from "lucide-react"
 import { useState } from "react"
 
-import { Stepper, WhatsAppButton } from "@/components/kit"
+import { Stepper } from "@/components/kit"
+import { useQuoteSender } from "@/components/quote-ready"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { tripCount, type TripItems } from "@/lib/cart"
-import { rupees, tripMessage, tripTotal, validateTour, type Errors, type TourForm } from "@/lib/quote"
+import { rupees, tripQuote, tripTotal, validateTour, type Errors, type TourForm } from "@/lib/quote"
 import { contact } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -15,10 +18,11 @@ const blank: TourForm = { name: "", mobile: "", email: "", date: "", adults: 2, 
 const today = () => new Date().toLocaleDateString("en-CA")
 
 /** One enquiry for whatever is in `items`. Trip details first, contact details last. `stickyTotal` pins the total and send button to the bottom of a scrolling sheet. */
-export function TripQuoteForm({ items, stickyTotal }: { items: TripItems; stickyTotal?: boolean }) {
+export function TripQuoteForm({ items, stickyTotal, onSent }: { items: TripItems; stickyTotal?: boolean; onSent?: () => void }) {
+  const send = useQuoteSender()
   const [f, setF] = useState<TourForm>(blank)
   const [errors, setErrors] = useState<Errors>({})
-  const wa = contact.use().whatsapp
+  const { whatsapp: wa, gstPercent } = contact.use()
   const phone = items.packages.length ? wa.packages : items.tours.length ? wa.tours : wa.fleet
   const set = (k: keyof TourForm, v: string | number) => setF((p) => ({ ...p, [k]: v }))
 
@@ -52,23 +56,24 @@ export function TripQuoteForm({ items, stickyTotal }: { items: TripItems; sticky
       </div>
       <div className={cn("flex flex-wrap items-center justify-between gap-3", stickyTotal && "sticky bottom-0 -mx-5 border-t bg-card/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur")}>
         <p className="leading-tight">
-          <span className="block text-xs text-muted-foreground">Estimated total</span>
+          <span className="block text-xs text-muted-foreground">Estimated total, plus {gstPercent}% GST</span>
           <span key={tripTotal(items, f.adults, f.children)} className="rise block font-display text-2xl tabular-nums">{rupees(tripTotal(items, f.adults, f.children))}</span>
         </p>
-        <WhatsAppButton
-          phone={phone}
-          variant="solid"
+        <Button
+          type="button"
+          variant="sun"
           size="lg"
-          label="Send on WhatsApp"
-          onBeforeOpen={() => {
+          className="font-semibold"
+          onClick={() => {
             const e = validateTour(f)
             setErrors(e)
             const first = Object.keys(e)[0]
-            if (first) document.getElementById(`q-${first}`)?.focus()
-            return !first && tripCount(items) > 0
+            if (first) return void document.getElementById(`q-${first}`)?.focus()
+            if (tripCount(items) > 0) send(tripQuote(items, f, gstPercent, phone)).then(onSent)
           }}
-          text={() => tripMessage(items, f)}
-        />
+        >
+          Get my quote <ArrowRight />
+        </Button>
       </div>
     </form>
   )

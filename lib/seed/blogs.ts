@@ -88,17 +88,17 @@ const food = `<p>Bangkok is easier for vegetarians than most people expect, but 
 
 export const seedBlogs: Blog[] = [
   {
-    id: "b1", slug: "best-time-to-visit-phuket", title: "Best time to visit Phuket", category: "Guides", cover: "/images/blog-season.jpg",
+    id: "b1", slug: "best-time-to-visit-phuket", title: "Best time to visit Phuket", category: "Guides", cover: "/images/blog-season.webp",
     excerpt: "Which months are sunny, which are rainy, and when the boats actually run.", html: phuket, date: "2026-10-12",
     related: [{ kind: "tour", id: "phi-phi" }, { kind: "package", id: "phuket-5d4n" }], published: true,
   },
   {
-    id: "b2", slug: "thailand-visa-on-arrival-for-indians", title: "Thailand visa on arrival for Indians", category: "Travel tips", cover: "/images/blog-visa.jpg",
+    id: "b2", slug: "thailand-visa-on-arrival-for-indians", title: "Thailand visa on arrival for Indians", category: "Travel tips", cover: "/images/blog-visa.webp",
     excerpt: "What to carry, what to check and where to apply, in plain words.", html: visa, date: "2026-10-26",
     related: [{ kind: "package", id: "bangkok-pattaya-5d4n" }], published: true,
   },
   {
-    id: "b3", slug: "veg-and-jain-food-guide-to-bangkok", title: "Veg & Jain food guide to Bangkok", category: "Food", cover: "/images/blog-food.jpg",
+    id: "b3", slug: "veg-and-jain-food-guide-to-bangkok", title: "Veg & Jain food guide to Bangkok", category: "Food", cover: "/images/blog-food.webp",
     excerpt: "Three phrases, a few neighbourhoods and what to order if you eat Veg or Jain.", html: food, date: "2026-11-08",
     related: [{ kind: "tour", id: "bangkok-temples" }, { kind: "package", id: "bangkok-pattaya-5d4n" }], published: true,
   },

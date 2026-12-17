@@ -48,6 +48,7 @@ function Form({ initial }: { initial: Contact }) {
           <ImagesField label="Logo (optional)" max={1} value={c.logo ? [c.logo] : []} onChange={(v) => set({ logo: v[0] })} />
           <TextField label="About" textarea value={c.about} onChange={(about) => set({ about })} />
           <TextField label="TAT licence number" value={c.tatLicence} onChange={(tatLicence) => set({ tatLicence })} />
+          <NumberField label="GST on quotes (%)" min={0} value={c.gstPercent} onChange={(n) => set({ gstPercent: n ?? 0 })} />
         </CardContent>
       </Card>
       <Card>

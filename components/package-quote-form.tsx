@@ -2,11 +2,16 @@
 
 import { useRef, useState } from "react"
 
-import { Stepper, surface, WhatsAppButton } from "@/components/kit"
+import { ArrowRight } from "lucide-react"
+
+import { Stepper, surface } from "@/components/kit"
+import { useQuoteSender } from "@/components/quote-ready"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { addonCost, packageMessage, packageTotal, rupees, validatePackage, type Errors, type PackageForm } from "@/lib/quote"
+import { addonCost, packageQuote, packageTotal, rupees, validatePackage, type Errors, type PackageForm } from "@/lib/quote"
+import { contact } from "@/lib/store"
 import { AGES, type Package } from "@/lib/types"
 
 const today = () => new Date().toLocaleDateString("en-CA")
@@ -15,11 +20,13 @@ function Err({ id, e }: { id: string; e: Errors }) {
   return e[id] ? <p role="alert" className="mt-1 text-sm text-destructive">{e[id]}</p> : null
 }
 
-export function PackageQuoteForm({ pkg, phone, stars, tierPills }: { pkg: Package; phone: string; stars: 3 | 4 | 5; tierPills?: React.ReactNode }) {
-  const [f, setF] = useState<Omit<PackageForm, "stars">>({ name: "", mobile: "", email: "", date: "", counts: { adult: 2, child: 0, toddler: 0, infant: 0 }, addons: [], notes: "" })
+export function PackageQuoteForm({ pkg, phone, stars, tierPills, hotels }: { pkg: Package; phone: string; stars: 3 | 4 | 5; tierPills?: React.ReactNode; hotels?: Record<string, string> }) {
+  const send = useQuoteSender()
+  const { gstPercent } = contact.use()
+  const [f, setF] = useState<Omit<PackageForm, "stars" | "hotels">>({ name: "", mobile: "", email: "", date: "", counts: { adult: 2, child: 0, toddler: 0, infant: 0 }, addons: [], notes: "" })
   const [errors, setErrors] = useState<Errors>({})
   const root = useRef<HTMLFormElement>(null)
-  const full: PackageForm = { ...f, stars }
+  const full: PackageForm = { ...f, stars, hotels }
   const set = (patch: Partial<typeof f>) => setF((p) => ({ ...p, ...patch }))
   const toggle = (id: string) => set({ addons: f.addons.includes(id) ? f.addons.filter((x) => x !== id) : [...f.addons, id] })
 
@@ -55,7 +62,7 @@ export function PackageQuoteForm({ pkg, phone, stars, tierPills }: { pkg: Packag
             {pkg.addons.map((a) => (
               <label key={a.id} className="flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl px-4 py-2.5 ring-1 ring-ink/10 transition-colors has-[:checked]:bg-sand has-[:checked]:ring-2 has-[:checked]:ring-primary">
                 <input type="checkbox" checked={f.addons.includes(a.id)} onChange={() => toggle(a.id)} className="size-5 accent-primary" />
-                <span className="flex-1">{a.name}</span>
+                <span className="flex-1 leading-snug">{a.name}<span className="block text-sm text-muted-foreground">{a.description}</span></span>
                 <span className="font-semibold tabular-nums">+{rupees(addonCost(a, f.counts))}</span>
               </label>
             ))}
@@ -71,8 +78,8 @@ export function PackageQuoteForm({ pkg, phone, stars, tierPills }: { pkg: Packag
       <div className="space-y-1.5"><Label htmlFor="pq-notes">Anything we should know? (optional)</Label><Textarea id="pq-notes" value={f.notes} placeholder="Vegetarian or Jain meals, a birthday, connecting rooms..." onChange={(e) => set({ notes: e.target.value })} /></div>
 
       <div className="-mx-5 -mb-5 flex flex-wrap items-center justify-between gap-3 rounded-b-3xl bg-sand px-5 py-4 sm:-mx-8 sm:-mb-8 sm:px-8">
-        <p><span className="block text-xs text-muted-foreground">Estimated total, {stars}★ hotels</span><span key={packageTotal(pkg, full)} data-testid="pq-total" className="rise block font-display text-3xl tabular-nums">{rupees(packageTotal(pkg, full))}</span></p>
-        <WhatsAppButton variant="solid" size="lg" label="Send on WhatsApp" phone={phone} onBeforeOpen={check} text={() => packageMessage(pkg, full)} />
+        <p><span className="block text-xs text-muted-foreground">Estimated total, {stars}★ hotels, plus {gstPercent}% GST</span><span key={packageTotal(pkg, full)} data-testid="pq-total" className="rise block font-display text-3xl tabular-nums">{rupees(packageTotal(pkg, full))}</span></p>
+        <Button type="button" variant="sun" size="lg" className="font-semibold" onClick={() => check() && send(packageQuote(pkg, full, gstPercent, phone))}>Get my quote <ArrowRight /></Button>
       </div>
     </form>
   )

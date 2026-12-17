@@ -95,6 +95,11 @@ function Editor({ item, save, cancel }: { item: Package; save: (p: Package) => v
             <TextField label="Description" textarea value={p.description} onChange={(description) => set({ description })} />
             <ImagesField label="Photos" value={p.images} onChange={(images) => set({ images })} />
             <TextField label="Badge (optional)" value={p.badge ?? ""} onChange={(badge) => set({ badge: badge || undefined })} hint="e.g. Honeymoon favourite" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <ListField label="What to bring" value={p.bring ?? []} onChange={(bring) => set({ bring })} placeholder="Swimwear and a towel" />
+              <ListField label="Health advisories" value={p.advisories ?? []} onChange={(advisories) => set({ advisories })} placeholder="Not suitable for guests with heart conditions" />
+            </div>
+            <TextField label="Booked count (optional)" value={p.booked ?? ""} onChange={(booked) => set({ booked: booked || undefined })} hint="Shown as “Booked 500+ times”. Type the figure, e.g. 500+. Leave empty to hide." />
             <Toggle label="Flight included" checked={p.flightIncluded} onChange={(flightIncluded) => set({ flightIncluded })} />
             <Toggle label="Published" checked={p.published} onChange={(published) => set({ published })} />
           </TabsContent>
@@ -128,7 +133,7 @@ function Editor({ item, save, cancel }: { item: Package; save: (p: Package) => v
                     <NumberField label="Nights" min={1} value={h.nights} onChange={(n) => sh({ nights: n ?? 1 })} />
                   </div>
                   <ListField label="Amenities" value={h.amenities} onChange={(amenities) => sh({ amenities })} />
-                  <ImagesField label="Photo" max={1} value={h.image ? [h.image] : []} onChange={(v) => sh({ image: v[0] ?? "" })} />
+                  <ImagesField label="Photos" value={[h.image, ...(h.images ?? [])].filter(Boolean)} onChange={(v) => sh({ image: v[0] ?? "", images: v.slice(1) })} />
                 </Row>
               )
             })}

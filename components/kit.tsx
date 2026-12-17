@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, ArrowUpRight, MessageCircle, Minus, Plus } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Flame, MessageCircle, Minus, Plus } from "lucide-react"
 import Link from "next/link"
 import { ViewTransition } from "react"
 
@@ -32,7 +32,7 @@ export function SectionHeading({ eyebrow, title, sub, center, light, action }: {
   )
 }
 
-export function PriceTag({ from, price, discountPrice, unit = "/ person" }: { from?: boolean; price: number; discountPrice: number | null; unit?: string }) {
+export function PriceTag({ from, price, discountPrice, unit = "/ person", child }: { from?: boolean; price: number; discountPrice: number | null; unit?: string; child?: number | null }) {
   const now = sale({ price, discountPrice })
   return (
     <p className="leading-tight whitespace-nowrap">
@@ -45,9 +45,14 @@ export function PriceTag({ from, price, discountPrice, unit = "/ person" }: { fr
           <span className="rounded-full bg-sun px-1.5 py-0.5 font-semibold text-ink">Save {Math.round((1 - now / price) * 100)}%</span>
         </span>
       )}
+      {child != null && <span className="mt-1 block text-sm text-muted-foreground">Child <b className="font-semibold text-foreground">{rupees(child)}</b></span>}
     </p>
   )
 }
+
+/** "Booked 500+ times". The number is whatever the admin typed. */
+export const Booked = ({ n, className }: { n?: string; className?: string }) =>
+  n?.trim() ? <span className={cn("inline-flex items-center gap-1.5 text-sm font-medium", className)}><Flame className="size-4 text-[#e8833a]" />Booked {n.trim()} times</span> : null
 
 /** Sun-yellow label. Emoji in admin-entered text are dropped so badges match the type. */
 export function Badge({ children, className }: { children: string; className?: string }) {
@@ -55,10 +60,10 @@ export function Badge({ children, className }: { children: string; className?: s
 }
 
 /** The whole card is one link (the title's hit area is stretched over it). `children` are extra actions and sit above it. `vt` names the photo so it morphs into the detail page. */
-export function ProductCard({ href, images = [], badge, eyebrow, title, meta, price, children, vt }: { href: string; images?: string[]; badge?: string; eyebrow?: string; title: string; meta?: React.ReactNode; price: React.ReactNode; children?: React.ReactNode; vt?: string }) {
-  const media = <Slideshow images={images} alt="" hoverPlay className="size-full transition-transform duration-700 ease-out-expo group-hover:scale-105" />
+export function ProductCard({ href, images = [], badge, booked, eyebrow, title, meta, price, children, vt }: { href: string; images?: string[]; badge?: string; booked?: string; eyebrow?: string; title: string; meta?: React.ReactNode; price: React.ReactNode; children?: React.ReactNode; vt?: string }) {
+  const media = <Slideshow images={images} alt="" hoverPlay zoom className="size-full transition-transform duration-700 ease-out-expo group-hover:scale-105" />
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-3xl bg-card shadow-card ring-1 ring-ink/5 transition duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-lift has-[h3>a:active]:scale-[0.985] motion-reduce:transform-none">
+    <article className="group relative flex flex-col overflow-hidden rounded-3xl bg-card/75 shadow-card ring-1 ring-ink/5 backdrop-blur-md transition duration-300 dark:ring-white/10 ease-out-expo hover:-translate-y-1 hover:shadow-lift has-[h3>a:active]:scale-[0.985] motion-reduce:transform-none">
       <div className="relative aspect-[4/3] overflow-hidden">
         {vt ? <ViewTransition name={vt} share="morph" default="none">{media}</ViewTransition> : media}
         {badge && <Badge className="absolute top-3 left-3">{badge}</Badge>}
@@ -69,10 +74,11 @@ export function ProductCard({ href, images = [], badge, eyebrow, title, meta, pr
           <Link href={href} className="outline-none after:absolute after:inset-0 after:rounded-3xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50">{title}</Link>
         </h3>
         {meta && <div className="flex flex-wrap gap-x-2 gap-y-1.5 text-sm text-muted-foreground">{meta}</div>}
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+        <Booked n={booked} className="mt-1" />
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
           {price}
-          {children ? <div className="relative z-10">{children}</div> : (
-            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+          {children ? <div className="relative z-10 flex flex-wrap justify-end gap-2">{children}</div> : (
+            <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
               <ArrowUpRight className="size-5" />
             </span>
           )}
@@ -95,7 +101,7 @@ export function WhatsAppButton({ phone, text, label = "Enquire", variant = "outl
       size={size}
       variant={variant === "solid" ? "default" : "outline"}
       onClick={open}
-      className={cn(variant === "solid" ? "border-transparent bg-[#0f7a40] text-white hover:bg-[#0d6b38]" : "border-leaf text-[#0f7a40] hover:bg-leaf/10 hover:text-[#0f7a40]", className)}
+      className={cn(variant === "solid" ? "border-transparent bg-[#0f7a40] text-white hover:bg-[#0d6b38]" : "border-leaf text-[#0f7a40] hover:bg-leaf/10 hover:text-[#0f7a40] dark:text-leaf dark:hover:text-leaf", className)}
     >
       <MessageCircle />
       {label}
@@ -145,7 +151,7 @@ export function Pills<T extends string | number>({ label, options, value, onChan
 }
 
 export function Stepper({ label, value, onChange, min = 0 }: { label: string; value: number; onChange: (n: number) => void; min?: number }) {
-  const btn = "grid size-11 place-items-center rounded-full bg-secondary text-primary transition-colors hover:bg-primary hover:text-white active:scale-90 disabled:pointer-events-none disabled:opacity-40"
+  const btn = "grid size-11 place-items-center rounded-full bg-secondary text-primary transition-colors hover:bg-primary hover:text-primary-foreground active:scale-90 disabled:pointer-events-none disabled:opacity-40"
   return (
     <div className="flex items-center justify-between gap-3 rounded-2xl bg-card px-4 py-2.5 ring-1 ring-ink/10">
       <span className="font-medium">{label}</span>
@@ -159,7 +165,7 @@ export function Stepper({ label, value, onChange, min = 0 }: { label: string; va
 }
 
 /** Card surface used across the site. */
-export const surface = "rounded-3xl bg-card shadow-card ring-1 ring-ink/5"
+export const surface = "rounded-3xl bg-card/75 shadow-card ring-1 ring-ink/5 backdrop-blur-md dark:ring-white/10"
 
 export function Stub({ name }: { name: string }) {
   return (

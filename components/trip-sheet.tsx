@@ -48,11 +48,11 @@ export function TripSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
                     <span className="block truncate font-semibold">{r.title}</span>
                     <span className="text-sm text-muted-foreground">{r.price}</span>
                   </span>
-                  <button type="button" aria-label={`Remove ${r.title}`} onClick={() => cart.set(ids.filter((i) => i !== r.key))} className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-white hover:text-destructive active:scale-90"><X className="size-4" /></button>
+                  <button type="button" aria-label={`Remove ${r.title}`} onClick={() => cart.set(ids.filter((i) => i !== r.key))} className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-destructive active:scale-90"><X className="size-4" /></button>
                 </li>
               ))}
             </ul>
-            <TripQuoteForm items={trip} stickyTotal />
+            <TripQuoteForm items={trip} stickyTotal onSent={() => onOpenChange(false)} />
           </div>
         )}
       </SheetContent>

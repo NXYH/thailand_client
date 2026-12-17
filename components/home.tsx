@@ -13,9 +13,9 @@ import { cheapestTier, durationLabel } from "@/lib/quote"
 import { blogs, contact, fleet, packages, testimonials, tours } from "@/lib/store"
 
 const tiles = [
-  { href: "/tours", img: "/images/tile-tours.jpg", title: "Day tours", sub: "Islands, temples and markets, with hotel pickup." },
-  { href: "/packages", img: "/images/tile-packages.jpg", title: "Holiday packages", sub: "Hotels, transfers and tours in one price." },
-  { href: "/fleet", img: "/images/tile-cars.jpg", title: "Private cars", sub: "Your own car and driver for the day." },
+  { href: "/tours", img: "/images/tile-tours.webp", title: "Day tours", sub: "Islands, temples and markets, with hotel pickup." },
+  { href: "/packages", img: "/images/tile-packages.webp", title: "Holiday packages", sub: "Hotels, transfers and tours in one price." },
+  { href: "/fleet", img: "/images/tile-cars.webp", title: "Private cars", sub: "Your own car and driver for the day." },
 ]
 
 // Promises the site already makes in its FAQ and About copy, moved up to where people decide.
@@ -26,7 +26,7 @@ const trust = [
   [MessageCircle, "Planned on WhatsApp", "One team, start to finish"],
 ] as const
 
-const hero = [["Phuket", "/images/hero-phuket.jpg"], ["Krabi", "/images/hero-krabi-2.jpg"], ["Bangkok", "/images/hero-bangkok-2.jpg"], ["Pattaya", "/images/hero-pattaya.jpg"], ["Chiang Mai", "/images/hero-chiang-mai.jpg"]]
+const hero = [["Phuket", "/images/hero-phuket.webp"], ["Krabi", "/images/hero-krabi-2.webp"], ["Bangkok", "/images/hero-bangkok-2.webp"], ["Pattaya", "/images/hero-pattaya.webp"], ["Chiang Mai", "/images/hero-chiang-mai.webp"]]
 
 const faq: [string, string][] = [
   ["Do I need a visa for Thailand?", "Rules change, so check the latest with the Thai embassy. We can send you a document checklist after you enquire."],
@@ -113,7 +113,7 @@ export function Home() {
         <Reveal><SectionHeading eyebrow="Packages" title="Holidays, ready to go" sub="Hotels, transfers and sightseeing in one price." action={{ href: "/packages", label: "All packages" }} /></Reveal>
         <Reveal stagger className="rail">
           {pk.map((p) => (
-            <ProductCard key={p.id} vt={`pkg-${p.id}`} href={`/packages/${p.id}`} images={p.images} badge={p.badge} eyebrow={durationLabel(p.days.length, p.nights)} title={p.title}
+            <ProductCard key={p.id} vt={`pkg-${p.id}`} href={`/packages/${p.id}`} images={p.images} badge={p.badge} booked={p.booked} eyebrow={durationLabel(p.days.length, p.nights)} title={p.title}
               meta={<span>{p.flightIncluded ? "Flight included" : "Flight not included"}</span>}
               price={<PriceTag from {...cheapestTier(p)} />} />
           ))}
@@ -125,7 +125,7 @@ export function Home() {
         <Reveal><SectionHeading eyebrow="Day tours" title="Days out people love" sub="Pick one, or add a few to your trip and send one request." action={{ href: "/tours", label: "All day tours" }} /></Reveal>
         <Reveal stagger className="rail">
           {tr.map((t) => (
-            <ProductCard key={t.id} vt={`tour-${t.id}`} href={`/tours/${t.id}`} images={t.images} badge={t.badge} eyebrow={t.location} title={t.title} meta={<span>{t.duration}</span>}
+            <ProductCard key={t.id} vt={`tour-${t.id}`} href={`/tours/${t.id}`} images={t.images} badge={t.badge} booked={t.booked} eyebrow={t.location} title={t.title} meta={<span>{t.duration}</span>}
               price={<PriceTag from price={t.price} discountPrice={t.discountPrice} />} />
           ))}
         </Reveal>

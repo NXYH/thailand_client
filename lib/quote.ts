@@ -1,4 +1,4 @@
-import { AGES, type Addon, type Age, type DayTour, type Package, type Vehicle } from "./types.ts"
+import { AGES, type Addon, type Age, type DayTour, type Line, type Package, type Quote, type Service, type Transfers, type Vehicle, type VehicleClass } from "./types.ts"
 import type { TripItems } from "./cart.ts"
 
 export const rupees = (n: number) => "₹" + n.toLocaleString("en-IN")
@@ -13,8 +13,9 @@ export const durationLabel = (days: number, nights: number) => `${days}D / ${nig
 
 export type Who = { name: string; mobile: string; email: string }
 export type TourForm = Who & { date: string; adults: number; children: number; pickup: string; notes: string }
-export type PackageForm = Who & { date: string; counts: Record<Age, number>; stars: 3 | 4 | 5; addons: string[]; notes: string }
-export type FleetForm = Who & { people: number; boarding: string; dropoff: string; days: number; date: string }
+/** `hotels` maps a city to the hotel the customer picked there; a missing city means any hotel of the tier. */
+export type PackageForm = Who & { date: string; counts: Record<Age, number>; stars: 3 | 4 | 5; addons: string[]; notes: string; hotels?: Record<string, string> }
+export type TransferForm = Who & { service: Service; pickup: string; zone: string; date: string; time: string; adults: number; kids: number; days: number; premium: boolean; remarks: string }
 export type Errors = Partial<Record<string, string>>
 
 function who(f: Who): Errors {
@@ -35,12 +36,13 @@ export const validatePackage = (f: PackageForm): Errors => ({
   ...(f.counts.adult >= 1 ? {} : { adult: "Add at least one adult" }),
 })
 
-export function validateFleet(f: FleetForm): Errors {
+export function validateTransfer(f: TransferForm): Errors {
   const e = who(f)
-  if (!(f.people >= 1)) e.people = "Add at least one person"
-  if (!f.boarding.trim()) e.boarding = "Enter a boarding point"
-  if (!f.dropoff.trim()) e.dropoff = "Enter a drop-off point"
-  if (!(f.days >= 1)) e.days = "Enter at least one day"
+  if (!(f.adults >= 1)) e.adults = "Add at least one adult"
+  if (!f.pickup.trim()) e.pickup = "Enter a pick-up point"
+  if (!f.zone) e.zone = "Choose a drop-off area"
+  if (!f.date) e.date = "Choose a travel date"
+  if (f.service === "driver" && !(f.days >= 1)) e.days = "Enter at least one day"
   return e
 }
 
@@ -64,40 +66,6 @@ export const fromPrice = (p: Package) => sale(cheapestTier(p))
 export const fitsGroup = (vs: Vehicle[], people: number) =>
   vs.filter((v) => v.published && (people <= 0 || v.seats >= people)).sort((a, b) => a.seats - b.seats)
 
-// Date inputs give yyyy-mm-dd, which parses as UTC, so format in UTC or it can slip a day.
-const day = (d: string) =>
-  d ? new Date(d).toLocaleDateString("en-IN", { dateStyle: "long", timeZone: "UTC" }) : ""
-
-const line = (label: string, v: string | number) => (v === "" ? [] : [`*${label}:* ${v}`])
-const PLURAL: Record<Age, string> = { adult: "Adults", child: "Children", toddler: "Toddlers", infant: "Infants" }
-const times = (n: number, price: number) => (price ? `${n} × ${rupees(price)}` : `${n} (free)`)
-const NOTE = "_Estimate only, we'll confirm your final quote on WhatsApp._"
-
-export function tourMessage(ts: DayTour[], f: TourForm) {
-  const total = ts.reduce((s, t) => s + tourTotal(t, f.adults, f.children), 0)
-  return [
-    "*New day tour enquiry*",
-    "",
-    ...line("Name", f.name.trim()),
-    ...line("Mobile", f.mobile.trim()),
-    ...line("Email", f.email.trim()),
-    ...line("Date", day(f.date)),
-    ...line("Adults", f.adults),
-    ...(f.children > 0 ? line("Children", f.children) : []),
-    ...line("Pickup", f.pickup.trim()),
-    ...line("Notes", f.notes.trim()),
-    "",
-    "*Tours selected:*",
-    ...ts.flatMap((t, i) => [
-      `${i + 1}. *${t.title}* (${t.location})`,
-      `   ${t.timing}`,
-      `   ${[times(f.adults, sale(t)), ...(f.children > 0 ? [times(f.children, t.childPrice ?? sale(t))] : [])].join(" + ")} = ${rupees(tourTotal(t, f.adults, f.children))}`,
-    ]),
-    "",
-    `*Estimated total: ${rupees(total)}*`,
-    NOTE,
-  ].join("\n")
-}
 
 /** Lowest-priced hotel tier, used to estimate a package inside a mixed trip. */
 const cheapTier = (p: Package) => p.tiers.reduce<Package["tiers"][number] | null>((m, t) => (!m || sale(t.prices.adult) < sale(m.prices.adult) ? t : m), null)
@@ -110,67 +78,117 @@ export const tripTotal = (t: TripItems, adults: number, children: number) =>
   }, 0) +
   t.cars.reduce((s, v) => s + v.pricePerDay, 0)
 
-/** One enquiry for everything in the trip. A tours-only trip keeps the day tour message. */
-export function tripMessage(t: TripItems, f: TourForm) {
-  if (!t.packages.length && !t.cars.length) return tourMessage(t.tours, f)
-  return [
-    "*New trip enquiry*",
-    "",
-    ...line("Name", f.name.trim()),
-    ...line("Mobile", f.mobile.trim()),
-    ...line("Email", f.email.trim()),
-    ...line("Date", day(f.date)),
-    ...line("Adults", f.adults),
-    ...(f.children > 0 ? line("Children", f.children) : []),
-    ...line("Pickup", f.pickup.trim()),
-    ...line("Notes", f.notes.trim()),
-    ...(t.packages.length ? ["", "*Packages:*", ...t.packages.flatMap((p, i) => {
-      const tier = cheapTier(p)
-      return [`${i + 1}. *${p.title}* (${durationLabel(p.days.length, p.nights)})`, ...(tier ? [`   from ${rupees(sale(tier.prices.adult))} per adult, ${tier.stars}★ hotels`] : [])]
-    })] : []),
-    ...(t.tours.length ? ["", "*Day tours:*", ...t.tours.flatMap((x, i) => [`${i + 1}. *${x.title}* (${x.location})`, `   ${times(f.adults, sale(x))}${f.children > 0 ? ` + ${times(f.children, x.childPrice ?? sale(x))}` : ""} = ${rupees(tourTotal(x, f.adults, f.children))}`])] : []),
-    ...(t.cars.length ? ["", "*Private cars:*", ...t.cars.flatMap((v, i) => [`${i + 1}. *${v.name}* (${v.seats} seats)`, `   from ${rupees(v.pricePerDay)} per day`])] : []),
-    "",
-    `*Estimated total: ${rupees(tripTotal(t, f.adults, f.children))}*`,
-    "_Packages are estimated at the lowest hotel tier and cars for one day._",
-    NOTE,
-  ].join("\n")
+// ---- Transfers: fixed prices by service, drop-off area and vehicle class.
+
+export const SERVICES: { key: Service; label: string }[] = [
+  { key: "airport", label: "Airport to hotel" },
+  { key: "hotel", label: "Hotel to hotel" },
+  { key: "driver", label: "Private driver" },
+]
+export const CLASSES: { key: VehicleClass; label: string }[] = [
+  { key: "sedan", label: "Sedan" },
+  { key: "suv", label: "SUV" },
+  { key: "van", label: "Van" },
+  { key: "premium", label: "Premium" },
+]
+export const PREMIUM_MAX = 5
+/** Every adult and child takes a seat. 1 to 3 ride in a sedan, 4 to 5 in an SUV, 6 to 10 in a van; above that we arrange it by hand. */
+export const vehicleClassFor = (pax: number, premium = false): VehicleClass | null =>
+  pax < 1 || pax > 10 ? null : premium && pax <= PREMIUM_MAX ? "premium" : pax <= 3 ? "sedan" : pax <= 5 ? "suv" : "van"
+
+export const rateKey = (service: Service, zone: string) => `${service}|${zone}`
+/** Fixed price for the transfer, or null when there is no vehicle class or no rate for it (shown as "price on request"). */
+export function transferPrice(cfg: Transfers, f: Pick<TransferForm, "service" | "zone" | "adults" | "kids" | "days" | "premium">): number | null {
+  const cls = vehicleClassFor(f.adults + f.kids, f.premium)
+  const rate = cls && cfg.rates[rateKey(f.service, f.zone)]?.[cls]
+  return rate ? rate * (f.service === "driver" ? Math.max(f.days, 1) : 1) : null
 }
 
-export function packageMessage(p: Package, f: PackageForm) {
-  const picked = p.addons.filter((a) => f.addons.includes(a.id))
+// ---- Quotes: one list of lines feeds the quote page, the PDF and the WhatsApp message, so they cannot disagree.
+
+// Date inputs give yyyy-mm-dd, which parses as UTC, so format in UTC or it can slip a day.
+export const day = (d: string) => (d ? new Date(d).toLocaleDateString("en-IN", { dateStyle: "long", timeZone: "UTC" }) : "")
+const PLURAL: Record<Age, string> = { adult: "Adults", child: "Children", toddler: "Toddlers", infant: "Infants" }
+const times = (n: number, price: number) => (price ? `${n} × ${rupees(price)}` : `${n} (free)`)
+const people = (adults: number, children: number) => `${adults} ${adults === 1 ? "adult" : "adults"}${children > 0 ? `, ${children} ${children === 1 ? "child" : "children"}` : ""}`
+/** Detail rows shown above the lines; empty values drop out. */
+const rows = (...r: [string, string | number][]): [string, string][] => r.flatMap(([k, v]) => (String(v).trim() ? [[k, String(v).trim()] as [string, string]] : []))
+
+// ponytail: the code is made in the browser, so it is unique enough for a demo but not sequential. The backend issues official ones.
+const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ" // no 0/O or 1/I, so a code read aloud is not misheard
+export const quoteCode = (now = new Date(), rand: () => number = Math.random) =>
+  `IG-${now.toISOString().slice(2, 10).replace(/-/g, "")}-${Array.from({ length: 4 }, () => ALPHABET[Math.floor(rand() * ALPHABET.length)]).join("")}`
+
+/** GST is always its own line, rounded to the rupee. */
+export function quoteTotals(q: Pick<Quote, "lines" | "gstPercent">) {
+  const subtotal = q.lines.reduce((s, l) => s + l.amount, 0)
+  const gst = Math.round((subtotal * q.gstPercent) / 100)
+  return { subtotal, gst, total: subtotal + gst }
+}
+
+export const tripLines = (t: TripItems, adults: number, children: number): Line[] => [
+  ...t.packages.map((p) => {
+    const tier = cheapTier(p)
+    return { label: `${p.title} (${durationLabel(p.days.length, p.nights)})`, detail: tier ? `${tier.stars}★ hotels, lowest tier · ${times(adults, sale(tier.prices.adult))}${children > 0 ? ` + ${times(children, sale(tier.prices.child))}` : ""}` : "Price on request", amount: tier ? adults * sale(tier.prices.adult) + children * sale(tier.prices.child) : 0 }
+  }),
+  ...t.tours.map((x) => ({ label: `${x.title} (${x.location})`, detail: `${times(adults, sale(x))}${children > 0 ? ` + ${times(children, x.childPrice ?? sale(x))}` : ""}`, amount: tourTotal(x, adults, children) })),
+  ...t.cars.map((v) => ({ label: `${v.name} (${v.seats} seats)`, detail: "Private car, 1 day", amount: v.pricePerDay })),
+]
+
+export function packageLines(p: Package, f: PackageForm): Line[] {
   const tier = p.tiers.find((t) => t.stars === f.stars)
   return [
-    "*New package enquiry*",
-    "",
-    `*Package:* ${p.title}`,
-    `*Duration:* ${durationLabel(p.days.length, p.nights)}`,
-    ...line("Name", f.name.trim()),
-    ...line("Mobile", f.mobile.trim()),
-    ...line("Email", f.email.trim()),
-    ...line("Date", day(f.date)),
-    `*Hotel tier:* ${f.stars}★`,
-    "*Travellers:*",
-    ...AGES.filter(({ key }) => f.counts[key] > 0).map(({ key }) => `${PLURAL[key]}: ${tier ? times(f.counts[key], sale(tier.prices[key])) : f.counts[key]}`),
-    ...(picked.length ? ["", "*Add-ons:*", ...picked.map((a) => `- ${a.name}: ${rupees(addonCost(a, f.counts))}`)] : []),
-    ...line("Notes", f.notes.trim()),
-    "",
-    `*Estimated total: ${rupees(packageTotal(p, f))}*`,
-    NOTE,
-  ].join("\n")
+    ...AGES.filter(({ key }) => f.counts[key] > 0).map(({ key }) => ({ label: PLURAL[key], detail: tier ? times(f.counts[key], sale(tier.prices[key])) : String(f.counts[key]), amount: tier ? f.counts[key] * sale(tier.prices[key]) : 0 })),
+    ...p.addons.filter((a) => f.addons.includes(a.id)).map((a) => ({ label: a.name, detail: "Add-on", amount: addonCost(a, f.counts) })),
+  ]
 }
 
-export const fleetMessage = (v: Vehicle, f: FleetForm) =>
-  [
-    "*New vehicle enquiry*",
+type Draft = Omit<Quote, "code" | "date">
+
+export const tripQuote = (t: TripItems, f: TourForm, gstPercent: number, phone: string): Draft => ({
+  title: !t.packages.length && !t.cars.length ? "Day tour booking" : "Trip quote", who: { name: f.name.trim(), mobile: f.mobile.trim(), email: f.email.trim() }, gstPercent, phone,
+  details: rows(["Travel date", day(f.date)], ["Travellers", people(f.adults, f.children)], ["Hotel or pickup area", f.pickup], ["Notes", f.notes]),
+  lines: tripLines(t, f.adults, f.children),
+})
+
+export const packageQuote = (p: Package, f: PackageForm, gstPercent: number, phone: string): Draft => ({
+  title: `${p.title} (${durationLabel(p.days.length, p.nights)})`, who: { name: f.name.trim(), mobile: f.mobile.trim(), email: f.email.trim() }, gstPercent, phone,
+  details: rows(
+    ["Travel date", day(f.date)], ["Hotel tier", `${f.stars}★`],
+    ["Hotels", [...new Set(p.hotels.filter((h) => h.stars === f.stars).map((h) => h.city))].map((city) => `${city}: ${f.hotels?.[city] || `any ${f.stars}★ hotel, best available`}`).join("; ")],
+    ["Notes", f.notes],
+  ),
+  lines: packageLines(p, f),
+})
+
+export function transferQuote(cfg: Transfers, f: TransferForm, gstPercent: number, phone: string): Draft {
+  const cls = vehicleClassFor(f.adults + f.kids, f.premium)
+  const service = SERVICES.find((s) => s.key === f.service)!.label
+  return {
+    title: service, who: { name: f.name.trim(), mobile: f.mobile.trim(), email: f.email.trim() }, gstPercent, phone,
+    details: rows(["Travel date", day(f.date)], ["Time", f.time], ["Pick-up", f.pickup], [f.service === "driver" ? "Area" : "Drop-off area", f.zone], ["Passengers", people(f.adults, f.kids)], ["Remarks", f.remarks]),
+    lines: [{ label: `${service}: ${f.pickup.trim()} to ${f.zone}`, detail: `${CLASSES.find((c) => c.key === cls)?.label ?? "Vehicle to be confirmed"}${f.service === "driver" ? ` · ${f.days} ${f.days === 1 ? "day" : "days"}` : ""}`, amount: transferPrice(cfg, f) ?? 0 }],
+  }
+}
+
+export const NOTE = "Estimate only. We confirm availability and your final price on WhatsApp."
+
+export function quoteMessage(q: Quote) {
+  const { subtotal, gst, total } = quoteTotals(q)
+  return [
+    `*Quote ${q.code}*`,
+    `*${q.title}*`,
     "",
-    `*Vehicle:* ${v.name}`,
-    ...line("Name", f.name.trim()),
-    ...line("Mobile", f.mobile.trim()),
-    ...line("Email", f.email.trim()),
-    ...line("Date", day(f.date)),
-    `*People:* ${f.people}`,
-    `*Boarding:* ${f.boarding.trim()}`,
-    `*Drop-off:* ${f.dropoff.trim()}`,
-    `*Days:* ${f.days}`,
+    `*Name:* ${q.who.name}`,
+    `*Mobile:* ${q.who.mobile}`,
+    ...(q.who.email ? [`*Email:* ${q.who.email}`] : []),
+    ...q.details.map(([k, v]) => `*${k}:* ${v}`),
+    "",
+    ...q.lines.flatMap((l, i) => [`${i + 1}. *${l.label}*: ${l.amount ? rupees(l.amount) : l.detail?.includes("free") ? "free" : "on request"}`, ...(l.detail ? [`   ${l.detail}`] : [])]),
+    "",
+    `Subtotal: ${rupees(subtotal)}`,
+    `GST (${q.gstPercent}%): ${rupees(gst)}`,
+    `*Total: ${rupees(total)}*`,
+    `_${NOTE}_`,
   ].join("\n")
+}
