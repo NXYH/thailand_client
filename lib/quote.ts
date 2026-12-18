@@ -1,4 +1,4 @@
-import { AGES, type Addon, type Age, type DayTour, type Line, type Package, type Quote, type Service, type Transfers, type Vehicle, type VehicleClass } from "./types.ts"
+import { AGES, type Addon, type Age, type Contact, type DayTour, type Line, type Package, type Quote, type Service, type Transfers, type Vehicle, type VehicleClass } from "./types.ts"
 import type { TripItems } from "./cart.ts"
 
 export const rupees = (n: number) => "₹" + n.toLocaleString("en-IN")
@@ -9,13 +9,19 @@ export const validEmail = (s: string) => s === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$
 // ponytail: no saved number falls back to WhatsApp's contact picker instead of a dead button.
 export const whatsappUrl = (phone: string, text: string) =>
   `https://wa.me/${digits(phone)}?text=${encodeURIComponent(text)}`
+/** Each product's WhatsApp number, falling back to the general number and then the phone, so a blank field in admin never leaves a dead button. */
+export const waNumbers = (c: Pick<Contact, "whatsapp" | "phone">): Contact["whatsapp"] => {
+  const general = c.whatsapp.packages.trim() || c.phone
+  return { tours: c.whatsapp.tours.trim() || general, packages: general, fleet: c.whatsapp.fleet.trim() || general }
+}
 export const durationLabel = (days: number, nights: number) => `${days}D / ${nights}N`
 
 export type Who = { name: string; mobile: string; email: string }
-export type TourForm = Who & { date: string; adults: number; children: number; pickup: string; notes: string }
+/** `days` is how long any cars in the trip are hired for. */
+export type TourForm = Who & { date: string; adults: number; children: number; pickup: string; notes: string; days?: number }
 /** `hotels` maps a city to the hotel the customer picked there; a missing city means any hotel of the tier. */
 export type PackageForm = Who & { date: string; counts: Record<Age, number>; stars: 3 | 4 | 5; addons: string[]; notes: string; hotels?: Record<string, string> }
-export type TransferForm = Who & { service: Service; pickup: string; zone: string; date: string; time: string; adults: number; kids: number; days: number; premium: boolean; remarks: string }
+export type TransferForm = Who & { service: Service; pickup: string; zone: string; date: string; time: string; flight?: string; adults: number; kids: number; days: number; premium: boolean; remarks: string }
 export type Errors = Partial<Record<string, string>>
 
 function who(f: Who): Errors {
@@ -26,14 +32,17 @@ function who(f: Who): Errors {
   return e
 }
 
+// Keys are in the order the fields appear, so the first error is the first field on screen.
 export const validateTour = (f: TourForm): Errors => ({
-  ...who(f),
+  ...(f.date ? {} : { date: "Choose a travel date" }),
   ...(f.adults >= 1 ? {} : { adults: "Add at least one adult" }),
+  ...who(f),
 })
 
 export const validatePackage = (f: PackageForm): Errors => ({
-  ...who(f),
+  ...(f.date ? {} : { date: "Choose a travel date" }),
   ...(f.counts.adult >= 1 ? {} : { adult: "Add at least one adult" }),
+  ...who(f),
 })
 
 export function validateTransfer(f: TransferForm): Errors {
@@ -42,6 +51,7 @@ export function validateTransfer(f: TransferForm): Errors {
   if (!f.pickup.trim()) e.pickup = "Enter a pick-up point"
   if (!f.zone) e.zone = "Choose a drop-off area"
   if (!f.date) e.date = "Choose a travel date"
+  if (f.service === "airport" && !f.time) e.time = "Enter your landing or pick-up time"
   if (f.service === "driver" && !(f.days >= 1)) e.days = "Enter at least one day"
   return e
 }
@@ -70,13 +80,13 @@ export const fitsGroup = (vs: Vehicle[], people: number) =>
 /** Lowest-priced hotel tier, used to estimate a package inside a mixed trip. */
 const cheapTier = (p: Package) => p.tiers.reduce<Package["tiers"][number] | null>((m, t) => (!m || sale(t.prices.adult) < sale(m.prices.adult) ? t : m), null)
 
-export const tripTotal = (t: TripItems, adults: number, children: number) =>
+export const tripTotal = (t: TripItems, adults: number, children: number, carDays = 1) =>
   t.tours.reduce((s, x) => s + tourTotal(x, adults, children), 0) +
   t.packages.reduce((s, p) => {
     const tier = cheapTier(p)
     return s + (tier ? adults * sale(tier.prices.adult) + children * sale(tier.prices.child) : 0)
   }, 0) +
-  t.cars.reduce((s, v) => s + v.pricePerDay, 0)
+  t.cars.reduce((s, v) => s + v.pricePerDay * Math.max(carDays, 1), 0)
 
 // ---- Transfers: fixed prices by service, drop-off area and vehicle class.
 
@@ -126,13 +136,13 @@ export function quoteTotals(q: Pick<Quote, "lines" | "gstPercent">) {
   return { subtotal, gst, total: subtotal + gst }
 }
 
-export const tripLines = (t: TripItems, adults: number, children: number): Line[] => [
+export const tripLines = (t: TripItems, adults: number, children: number, carDays = 1): Line[] => [
   ...t.packages.map((p) => {
     const tier = cheapTier(p)
     return { label: `${p.title} (${durationLabel(p.days.length, p.nights)})`, detail: tier ? `${tier.stars}★ hotels, lowest tier · ${times(adults, sale(tier.prices.adult))}${children > 0 ? ` + ${times(children, sale(tier.prices.child))}` : ""}` : "Price on request", amount: tier ? adults * sale(tier.prices.adult) + children * sale(tier.prices.child) : 0 }
   }),
   ...t.tours.map((x) => ({ label: `${x.title} (${x.location})`, detail: `${times(adults, sale(x))}${children > 0 ? ` + ${times(children, x.childPrice ?? sale(x))}` : ""}`, amount: tourTotal(x, adults, children) })),
-  ...t.cars.map((v) => ({ label: `${v.name} (${v.seats} seats)`, detail: "Private car, 1 day", amount: v.pricePerDay })),
+  ...t.cars.map((v) => ({ label: `${v.name} (${v.seats} seats)`, detail: `Private car with driver · ${times(Math.max(carDays, 1), v.pricePerDay)} a day`, amount: v.pricePerDay * Math.max(carDays, 1) })),
 ]
 
 export function packageLines(p: Package, f: PackageForm): Line[] {
@@ -148,7 +158,7 @@ type Draft = Omit<Quote, "code" | "date">
 export const tripQuote = (t: TripItems, f: TourForm, gstPercent: number, phone: string): Draft => ({
   title: !t.packages.length && !t.cars.length ? "Day tour booking" : "Trip quote", who: { name: f.name.trim(), mobile: f.mobile.trim(), email: f.email.trim() }, gstPercent, phone,
   details: rows(["Travel date", day(f.date)], ["Travellers", people(f.adults, f.children)], ["Hotel or pickup area", f.pickup], ["Notes", f.notes]),
-  lines: tripLines(t, f.adults, f.children),
+  lines: tripLines(t, f.adults, f.children, f.days),
 })
 
 export const packageQuote = (p: Package, f: PackageForm, gstPercent: number, phone: string): Draft => ({
@@ -166,8 +176,23 @@ export function transferQuote(cfg: Transfers, f: TransferForm, gstPercent: numbe
   const service = SERVICES.find((s) => s.key === f.service)!.label
   return {
     title: service, who: { name: f.name.trim(), mobile: f.mobile.trim(), email: f.email.trim() }, gstPercent, phone,
-    details: rows(["Travel date", day(f.date)], ["Time", f.time], ["Pick-up", f.pickup], [f.service === "driver" ? "Area" : "Drop-off area", f.zone], ["Passengers", people(f.adults, f.kids)], ["Remarks", f.remarks]),
+    details: rows(["Travel date", day(f.date)], ["Time", f.time], ["Flight number", f.service === "airport" ? (f.flight ?? "") : ""], ["Pick-up", f.pickup], [f.service === "driver" ? "Area" : "Drop-off area", f.zone], ["Passengers", people(f.adults, f.kids)], ["Remarks", f.remarks]),
     lines: [{ label: `${service}: ${f.pickup.trim()} to ${f.zone}`, detail: `${CLASSES.find((c) => c.key === cls)?.label ?? "Vehicle to be confirmed"}${f.service === "driver" ? ` · ${f.days} ${f.days === 1 ? "day" : "days"}` : ""}`, amount: transferPrice(cfg, f) ?? 0 }],
+  }
+}
+
+// ponytail: with no backend, the whole quote rides in the link's #fragment so it opens on any device. The fragment never
+// reaches the server. A customer could edit it, which is fine for an estimate that staff confirm; the backend replaces this.
+const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+export const encodeQuote = (q: Quote) => b64(JSON.stringify(q))
+export function decodeQuote(data: string): Quote | null {
+  try {
+    const bytes = Uint8Array.from(atob(data.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))
+    const q = JSON.parse(new TextDecoder().decode(bytes)) as Quote
+    const ok = typeof q.code === "string" && typeof q.title === "string" && typeof q.who?.name === "string" && Array.isArray(q.details) && Array.isArray(q.lines) && q.lines.every((l) => typeof l.label === "string" && typeof l.amount === "number") && typeof q.gstPercent === "number"
+    return ok ? q : null
+  } catch {
+    return null
   }
 }
 

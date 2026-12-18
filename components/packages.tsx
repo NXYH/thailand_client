@@ -1,12 +1,13 @@
 "use client"
 
-import { Check, MapPin, Plane } from "lucide-react"
-import { useState } from "react"
+import { ArrowLeft, Check, MapPin, Plane } from "lucide-react"
+import Link from "next/link"
+import { useState, ViewTransition } from "react"
 
 import { AddToTrip } from "@/components/add-to-trip"
-import { Mosaic } from "@/components/gallery"
+import { Lightbox } from "@/components/gallery"
 import { Itinerary, type Stop } from "@/components/itinerary"
-import { Badge, Booked, Chip, PageHeader, Pills, PriceTag, ProductCard, SectionHeading, surface, WhatsAppButton } from "@/components/kit"
+import { Badge, Booked, Chip, MobileBar, PageHeader, Pills, PriceTag, ProductCard, SectionHeading, surface, WhatsAppButton } from "@/components/kit"
 import { PackageQuoteForm } from "@/components/package-quote-form"
 import { Reveal } from "@/components/reveal"
 import { Slideshow } from "@/components/slideshow"
@@ -14,7 +15,7 @@ import { Covered, DetailSkeleton, KnowBefore, NotFound, ShowsRail } from "@/comp
 import { buttonVariants } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { pkgKey } from "@/lib/cart"
-import { cheapestTier, durationLabel, rupees, sale } from "@/lib/quote"
+import { cheapestTier, durationLabel, rupees, sale, waNumbers } from "@/lib/quote"
 import { contact, packages } from "@/lib/store"
 import { AGES, type Addon, type Package } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -106,9 +107,10 @@ function toStops(p: Package): Stop[] {
 export function PackageDetail({ id }: { id: string }) {
   const pkg = packages.use().find((p) => p.id === id && p.published)
   const ready = packages.useReady()
-  const phone = contact.use().whatsapp.packages
+  const phone = waNumbers(contact.use()).packages
   const [pick, setPick] = useState<3 | 4 | 5 | null>(null)
   const [hotelPick, setHotelPick] = useState<Record<string, string>>({}) // city -> hotel name; empty means any hotel of the tier
+  const [zoom, setZoom] = useState<string | null>(null)
   if (!pkg) return ready ? <NotFound what="Package" href="/packages" back="See all packages" /> : <DetailSkeleton />
 
   const stars = pick && pkg.tiers.some((t) => t.stars === pick) ? pick : (pkg.tiers[0]?.stars ?? 3)
@@ -117,29 +119,61 @@ export function PackageDetail({ id }: { id: string }) {
   const cities = [...new Set(hotels.map((h) => h.city))]
   // A pick only counts while that hotel is in the chosen tier.
   const picks = Object.fromEntries(cities.flatMap((c) => (hotels.some((h) => h.city === c && h.name === hotelPick[c]) ? [[c, hotelPick[c]!]] : [])))
-  const pics = [...new Set([...pkg.images, ...pkg.days.flatMap((d) => d.places.flatMap((x) => x.images))])]
+  // Hero tiles: the first four itinerary photos that are not already a cover photo.
+  const spots = pkg.days.flatMap((d) => d.places.flatMap((x) => x.images.map((src) => ({ src, name: x.name })))).filter((s, i, all) => !pkg.images.includes(s.src) && all.findIndex((o) => o.src === s.src) === i).slice(0, 4)
   // One control for the hotel tier, wherever it appears.
   const tierPills = pkg.tiers.length >= 2 && <Pills label="Hotel tier" value={stars} onChange={setPick} options={pkg.tiers.map((t) => ({ value: t.stars, label: `${t.stars}★ hotels` }))} />
   const price = tier && <PriceTag from price={tier.prices.adult.price} discountPrice={tier.prices.adult.discountPrice} />
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-4 pb-28 sm:px-6 sm:pt-8 lg:pb-16">
-      <Mosaic images={pics} alt={pkg.title} vt={`pkg-${pkg.id}`} />
-      <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <main className="pb-28 lg:pb-16">
+      {/* Full-screen hero: the animated cover photos with the title, plus four photos from the itinerary (a 2x2 block on desktop, a strip on phones, which stops above the bottom bar). */}
+      <section className="grid min-h-[430px] grid-rows-[1fr_auto] gap-1 text-white supports-[height:1svh]:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[1fr_34%] lg:grid-rows-1 lg:supports-[height:1svh]:min-h-svh">
+        <div className="relative flex items-end overflow-hidden bg-deep">
+          <ViewTransition name={`pkg-${pkg.id}`} share="morph" default="none">
+            <Slideshow images={pkg.images} alt={pkg.title} zoom eager dots interval={6000} className="absolute inset-0" dotsClassName="top-20 bottom-auto right-4 sm:top-auto sm:right-6 sm:bottom-6" />
+          </ViewTransition>
+          <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/30 to-ink/40" />
+          <div className="relative w-full px-4 pt-28 pb-8 sm:px-6 sm:pb-14 lg:pr-10 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] [@media(max-height:680px)]:pt-20 [@media(max-height:680px)]:pb-5">
+            <Link href="/packages" aria-label="All packages" className="-ml-3 mb-4 grid size-11 place-items-center rounded-full transition-colors hover:bg-white/15"><ArrowLeft className="size-5" /></Link>
+            <p className="rise text-sm font-semibold tracking-[0.22em] text-white/85 uppercase">{pkg.days.length} days / {pkg.nights} nights</p>
+            <h1 className="rise mt-3 max-w-3xl font-display text-[2.75rem] sm:text-6xl xl:text-7xl" style={{ ["--delay" as string]: "90ms" }}>{pkg.title}</h1>
+            <p className="rise mt-4 max-w-xl text-lg text-white/90 sm:text-xl max-lg:[@media(max-height:680px)]:hidden" style={{ ["--delay" as string]: "180ms" }}>{shortRoute(pkg)}</p>
+            <div className="rise mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 sm:justify-start" style={{ ["--delay" as string]: "270ms" }}>
+              {pkg.tiers.length > 0 && (
+                <p className="leading-tight">
+                  <span className="block text-xs font-semibold tracking-[0.14em] text-white/75 uppercase">Starting from</span>
+                  <span className="font-display text-4xl text-sun">{rupees(sale(cheapestTier(pkg)))}</span> <span className="text-sm text-white/75">/ person</span>
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2">{pkg.themes.map((t) => <span key={t} className="rounded-full border border-white/50 bg-white/10 px-3.5 py-1 text-sm font-medium backdrop-blur-md">{t}</span>)}</div>
+            </div>
+          </div>
+        </div>
+        {spots.length === 4 && (
+          <div className="grid grid-cols-4 gap-1 lg:grid-cols-2 lg:grid-rows-2">
+            {spots.map((s) => (
+              <button key={s.src} type="button" onClick={() => setZoom(s.src)} aria-label={`Enlarge photo of ${s.name}`} className="group relative h-24 overflow-hidden bg-deep text-left sm:h-36 lg:h-auto">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={s.src} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-105" />
+                <span className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/5 to-ink/35" />
+                <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[0.6875rem] leading-tight font-semibold sm:p-3 sm:text-sm lg:p-5 lg:text-lg lg:leading-snug">{s.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      <Lightbox src={zoom} alt={pkg.title} onClose={() => setZoom(null)} />
+
+      <div className="mx-auto mt-10 grid max-w-6xl gap-x-12 gap-y-10 px-4 sm:px-6 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-14">
           <section>
-            <div className="mb-3 flex flex-wrap items-center gap-2">
+            <div className="mb-5 flex flex-wrap items-center gap-2">
               {pkg.badge && <Badge>{pkg.badge}</Badge>}
-              <span className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">{dur(pkg)} · Package</span>
+              <Chip icon={<Plane className="size-3.5" />}>{flight(pkg)}</Chip>
               <Booked n={pkg.booked} />
             </div>
-            <h1 className="rise font-display text-[2.5rem] sm:text-6xl">{pkg.title}</h1>
-            <p className="mt-3 text-lg text-muted-foreground">{shortRoute(pkg, 6)}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Chip icon={<Plane className="size-3.5" />}>{flight(pkg)}</Chip>
-              {pkg.themes.map((t) => <Chip key={t}>{t}</Chip>)}
-            </div>
-            <p className="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-foreground/85">{pkg.description}</p>
+            <p className="max-w-2xl text-[1.0625rem] leading-relaxed text-foreground/85">{pkg.description}</p>
           </section>
 
           <section>
@@ -242,10 +276,10 @@ export function PackageDetail({ id }: { id: string }) {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        {tier && <PriceTag from price={tier.prices.adult.price} discountPrice={null} />}
-        <a href="#quote" className={buttonVariants({ variant: "sun", size: "lg" }) + " font-semibold"}>Get your quote</a>
-      </div>
+      <MobileBar>
+        {tier && <PriceTag from price={sale(tier.prices.adult)} discountPrice={null} />}
+        <a href="#quote" className={buttonVariants({ variant: "sun", size: "lg" }) + " font-semibold"}><span>Get<span className="max-[359px]:hidden"> your</span> quote</span></a>
+      </MobileBar>
     </main>
   )
 }

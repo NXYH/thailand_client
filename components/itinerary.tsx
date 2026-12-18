@@ -1,7 +1,7 @@
 "use client"
 
 import { BedDouble, ChevronDown, Clock, MapPin, Utensils } from "lucide-react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { Gallery } from "@/components/gallery"
 import { ItineraryMap } from "@/components/itinerary-map"
@@ -41,28 +41,66 @@ function useHoverOpen(initial: number[]) {
   return { open, show, toggle, hover }
 }
 
-// Stops sit alternately high and low along one curved line. The line draws and the stops appear one by one
-// when the strip scrolls into view; on a phone it scrolls sideways.
-const W = 132, H = 92
-const sx = (i: number) => W * i + W / 2
+// Stops sit alternately high and low along one curved line. The line draws and the stops appear one by one when the
+// strip scrolls into view. It never scrolls sideways: when the stops do not fit one row, the line bends round and
+// carries on along the next row in the other direction, in rows of equal length.
+const MIN = 108, MAX = 150, H = 92, ROW = H + 52
 const sy = (i: number) => (i % 2 ? 62 : 22)
 
 function RouteStrip({ names }: { names: string[] }) {
   const n = names.length
+  const box = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0) // 0 until measured; the first paint assumes a phone
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setWidth(Math.floor(e!.contentRect.width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   if (n < 2) return null
-  const d = names.map((_, i) => (i === 0 ? `M ${sx(0)} ${sy(0)}` : `C ${sx(i - 1) + W / 2} ${sy(i - 1)}, ${sx(i) - W / 2} ${sy(i)}, ${sx(i)} ${sy(i)}`)).join(" ")
+
+  const fit = Math.max(2, Math.floor((width || 324) / MIN))
+  const rows = Math.ceil(n / fit)
+  const per = Math.ceil(n / rows)
+  const W = Math.min(MAX, (width || 324) / per)
+  // Odd rows run right to left, so each row starts under the stop the last one ended on.
+  const at = (i: number) => {
+    const row = Math.floor(i / per), col = i % per
+    return { x: W * (row % 2 ? per - 1 - col : col) + W / 2, y: row * ROW + sy(i), row }
+  }
+  const d = names.map((_, i) => {
+    const p = at(i)
+    if (i === 0) return `M ${p.x} ${p.y}`
+    const q = at(i - 1)
+    if (q.row !== p.row) {
+      // the bend: out towards the edge and back in, one row down
+      const out = (q.row % 2 ? -1 : 1) * W * 0.55
+      return `C ${q.x + out} ${q.y}, ${p.x + out} ${p.y}, ${p.x} ${p.y}`
+    }
+    const mid = (q.x + p.x) / 2
+    return `C ${mid} ${q.y}, ${mid} ${p.y}, ${p.x} ${p.y}`
+  }).join(" ")
+  const tall = rows * ROW - 8
+
   return (
-    <Reveal className="route -mx-4 mb-8 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-      <div aria-hidden className="relative mx-auto" style={{ width: n * W, height: H + 48, ["--n" as string]: n }}>
-        <svg width={n * W} height={H} className="absolute top-0 left-0">
-          <path d={d} pathLength={1} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1" className="route-line" />
-        </svg>
-        {names.map((name, i) => (
-          <div key={i} className="route-stop absolute flex flex-col items-center gap-1.5 text-center" style={{ left: W * i, top: sy(i) - 14, width: W, ["--i" as string]: i }}>
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground ring-4 ring-background">{i + 1}</span>
-            <span className="line-clamp-2 px-1.5 text-xs leading-tight">{name}</span>
-          </div>
-        ))}
+    <Reveal className="route mb-8">
+      {/* The drawing is taken out of the flow, so its own width can never hold the measured box open. */}
+      <div ref={box} className="relative" style={{ height: tall }}>
+        <div aria-hidden className="absolute top-0 left-1/2 -translate-x-1/2" style={{ width: per * W, height: tall, ["--n" as string]: n }}>
+          <svg width={per * W} height={tall} className="absolute top-0 left-0 overflow-visible">
+            <path d={d} pathLength={1} fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1" className="route-line" />
+          </svg>
+          {names.map((name, i) => {
+            const p = at(i)
+            return (
+              <div key={i} className="route-stop absolute flex flex-col items-center gap-1.5 text-center" style={{ left: p.x - W / 2, top: p.y - 14, width: W, ["--i" as string]: i }}>
+                <span className="grid size-7 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground ring-4 ring-background">{i + 1}</span>
+                <span className="line-clamp-2 px-1.5 text-xs leading-tight">{name}</span>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </Reveal>
   )

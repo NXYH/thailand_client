@@ -20,6 +20,8 @@ function Editor({ item, save, cancel }: { item: DayTour; save: (t: DayTour) => v
     title: t.title.trim() ? "" : "Give the tour a title",
     price: t.price > 0 ? "" : "Enter a price above 0",
     discountPrice: t.discountPrice === null || (t.discountPrice > 0 && t.discountPrice < t.price) ? "" : "Sale price must be above 0 and below the price",
+    location: t.location.trim() ? "" : "Enter the place, e.g. Phuket. Customers filter tours by it.",
+    childPrice: t.childPrice === null || (t.childPrice >= 0 && t.childPrice <= (t.discountPrice ?? t.price)) ? "" : "Child price can't be above what an adult pays",
   }
   const show = (k: keyof typeof errors) => (tried ? errors[k] : "")
   return (
@@ -27,7 +29,7 @@ function Editor({ item, save, cancel }: { item: DayTour; save: (t: DayTour) => v
       <CardContent className="grid gap-4">
         <TextField label="Title" value={t.title} onChange={(title) => set({ title })} error={show("title")} />
         <div className="grid gap-4 sm:grid-cols-3">
-          <TextField label="Location" value={t.location} onChange={(location) => set({ location })} />
+          <TextField label="Location" value={t.location} onChange={(location) => set({ location })} error={show("location")} />
           <TextField label="Duration" value={t.duration} onChange={(duration) => set({ duration })} hint="e.g. Full day (approx. 8 hrs)" />
           <TextField label="Timing" value={t.timing} onChange={(timing) => set({ timing })} hint="e.g. 8:00 AM pickup" />
         </div>
@@ -36,7 +38,7 @@ function Editor({ item, save, cancel }: { item: DayTour; save: (t: DayTour) => v
         <div className="grid gap-4 sm:grid-cols-3">
           <NumberField label="Adult price (₹)" min={0} value={t.price} onChange={(v) => set({ price: v ?? 0 })} error={show("price")} />
           <NumberField label="Sale price (₹, optional)" min={0} value={t.discountPrice} onChange={(discountPrice) => set({ discountPrice })} error={show("discountPrice")} />
-          <NumberField label="Child price (₹, optional)" min={0} value={t.childPrice} onChange={(childPrice) => set({ childPrice })} />
+          <NumberField label="Child price (₹, optional)" min={0} value={t.childPrice} onChange={(childPrice) => set({ childPrice })} error={show("childPrice")} />
         </div>
         <TextField label="Badge (optional)" value={t.badge ?? ""} onChange={(badge) => set({ badge: badge || undefined })} hint="e.g. Best seller" />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -55,7 +57,7 @@ function Editor({ item, save, cancel }: { item: DayTour; save: (t: DayTour) => v
         </div>
         <Toggle label="Published" checked={t.published} onChange={(published) => set({ published })} />
         <div className="flex gap-2">
-          <Button onClick={() => (Object.values(errors).some(Boolean) ? setTried(true) : save({ ...t, title: t.title.trim() }))}>Save</Button>
+          <Button onClick={() => (Object.values(errors).some(Boolean) ? setTried(true) : save({ ...t, title: t.title.trim(), location: t.location.trim() }))}>Save</Button>
           <Button variant="outline" onClick={cancel}>Cancel</Button>
         </div>
         {tried && Object.values(errors).some(Boolean) && <p className="text-sm text-destructive" role="alert">Fix the highlighted fields to save.</p>}
@@ -71,9 +73,9 @@ export function ToursAdmin() {
       items={items}
       onChange={(next) => tours.set(next)}
       title={(t) => t.title}
-      subtitle={(t) => `${t.location} · ${rupees(t.price)}`}
+      subtitle={(t) => `${t.location} · ${rupees(t.discountPrice ?? t.price)}${t.discountPrice !== null ? ` (was ${rupees(t.price)})` : ""}`}
       image={(t) => t.images[0]}
-      blank={() => ({ id: newId(), title: "", location: "", duration: "", timing: "", description: "", images: [], price: 0, discountPrice: null, childPrice: null, inclusions: [], exclusions: [], stops: [], published: true })}
+      blank={() => ({ id: newId(), title: "", location: "", duration: "", timing: "", description: "", images: [], price: 0, discountPrice: null, childPrice: null, inclusions: [], exclusions: [], stops: [], published: false })}
       editor={(item, save, cancel) => <Editor item={item} save={save} cancel={cancel} />}
     />
   )

@@ -4,7 +4,7 @@ import { useRef, useState } from "react"
 
 import { ArrowRight } from "lucide-react"
 
-import { Stepper, surface } from "@/components/kit"
+import { Stepper, surface, useDraft } from "@/components/kit"
 import { useQuoteSender } from "@/components/quote-ready"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -23,7 +23,7 @@ function Err({ id, e }: { id: string; e: Errors }) {
 export function PackageQuoteForm({ pkg, phone, stars, tierPills, hotels }: { pkg: Package; phone: string; stars: 3 | 4 | 5; tierPills?: React.ReactNode; hotels?: Record<string, string> }) {
   const send = useQuoteSender()
   const { gstPercent } = contact.use()
-  const [f, setF] = useState<Omit<PackageForm, "stars" | "hotels">>({ name: "", mobile: "", email: "", date: "", counts: { adult: 2, child: 0, toddler: 0, infant: 0 }, addons: [], notes: "" })
+  const [f, setF] = useDraft<Omit<PackageForm, "stars" | "hotels">>(`draft-pkg-${pkg.id}`, { name: "", mobile: "", email: "", date: "", counts: { adult: 2, child: 0, toddler: 0, infant: 0 }, addons: [], notes: "" })
   const [errors, setErrors] = useState<Errors>({})
   const root = useRef<HTMLFormElement>(null)
   const full: PackageForm = { ...f, stars, hotels }
@@ -41,16 +41,16 @@ export function PackageQuoteForm({ pkg, phone, stars, tierPills, hotels }: { pkg
   }
 
   return (
-    <form ref={root} onSubmit={(e) => e.preventDefault()} noValidate className={surface + " grid gap-6 p-5 sm:p-8"}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5"><Label htmlFor="pq-date">Travel date</Label><Input id="pq-date" type="date" min={today()} value={f.date} onChange={(e) => set({ date: e.target.value })} /></div>
-        {tierPills && <div className="space-y-1.5"><p className="text-sm font-medium">Hotel tier</p>{tierPills}</div>}
+    <form ref={root} onSubmit={(e) => e.preventDefault()} noValidate className={surface + " grid grid-cols-1 gap-6 p-5 sm:p-8"}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5"><Label htmlFor="pq-date">Travel date</Label><Input id="pq-date" type="date" min={today()} value={f.date} aria-invalid={!!errors.date} onChange={(e) => set({ date: e.target.value })} /><Err id="date" e={errors} /></div>
+        {tierPills && <div className="min-w-0 space-y-1.5"><p className="text-sm font-medium">Hotel tier</p>{tierPills}</div>}
       </div>
 
       <div>
         <p className="mb-2 text-sm font-medium">Who is travelling</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          {AGES.map(({ key, label }) => <Stepper key={key} label={label} value={f.counts[key]} onChange={(n) => set({ counts: { ...f.counts, [key]: n } })} />)}
+          {AGES.map(({ key, label }) => <Stepper key={key} label={label} min={key === "adult" ? 1 : 0} value={f.counts[key]} onChange={(n) => set({ counts: { ...f.counts, [key]: n } })} />)}
         </div>
         <Err id="adult" e={errors} />
       </div>

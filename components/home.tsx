@@ -9,7 +9,7 @@ import { PriceTag, ProductCard, SectionHeading, WhatsAppButton } from "@/compone
 import { Reveal } from "@/components/reveal"
 import { Slideshow } from "@/components/slideshow"
 import { buttonVariants } from "@/components/ui/button"
-import { cheapestTier, durationLabel } from "@/lib/quote"
+import { cheapestTier, durationLabel, waNumbers } from "@/lib/quote"
 import { blogs, contact, fleet, packages, testimonials, tours } from "@/lib/store"
 
 const tiles = [
@@ -179,7 +179,7 @@ export function Home() {
             <h2 className="font-display text-4xl sm:text-6xl">Tell us your dates. We&apos;ll sort the rest.</h2>
             <p className="mt-4 text-lg text-ink/80">Message us with who is travelling and what you like. You get a plan and a price in rupees, usually within a few hours.</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <WhatsAppButton variant="solid" size="lg" className="h-14 text-base font-semibold" label="Plan my trip on WhatsApp" phone={c.whatsapp.packages} text="Hi! I'd like help planning a trip to Thailand." />
+              <WhatsAppButton variant="solid" size="lg" className="h-14 text-base font-semibold" label="Plan my trip on WhatsApp" phone={waNumbers(c).packages} text="Hi! I'd like help planning a trip to Thailand." />
               <Link href="/contact" className={buttonVariants({ variant: "outline", size: "lg" }) + " h-14 border-ink/25 bg-transparent text-base font-semibold hover:bg-ink/5"}>Other ways to reach us</Link>
             </div>
           </div>

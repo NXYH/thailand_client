@@ -8,6 +8,7 @@ import { ImagesField, NumberField, TextField, Toggle } from "@/components/admin/
 import { PoliciesEditor } from "@/components/admin/policies"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { validEmail } from "@/lib/quote"
 import { contact } from "@/lib/store"
 import type { Contact } from "@/lib/types"
 
@@ -31,6 +32,10 @@ function Form({ initial }: { initial: Contact }) {
   const setListing = (i: number, p: Partial<Contact["listings"][number]>) => set({ listings: c.listings.map((l, j) => (j === i ? { ...l, ...p } : l)) })
 
   const save = async () => {
+    if ([c.stats.rating, ...c.listings.map((l) => l.rating)].some((r) => r !== null && (r < 0 || r > 5))) return void toast.error("Ratings go from 0 to 5. Fix the rating fields and save again.")
+    if (!c.name.trim()) return void toast.error("Enter the company name.")
+    if (!validEmail(c.email.trim())) return void toast.error("That email address doesn't look right.")
+    if (!c.whatsapp.packages.trim() && !c.phone.trim()) return void toast.error("Enter a phone or the general WhatsApp number, or enquiries have nowhere to go.")
     setSaving(true)
     // Re-read policies so saving here never overwrites edits made in the Policy pages card.
     const ok = await contact.set({ ...c, policies: contact.get().policies })
@@ -63,9 +68,9 @@ function Form({ initial }: { initial: Contact }) {
       <Card>
         <CardHeader><CardTitle>WhatsApp numbers</CardTitle></CardHeader>
         <CardContent className="grid gap-4">
-          {wa("tours", "Day tours")}
+          {wa("tours", "Day tours (blank uses the general number)")}
           {wa("packages", "Packages (also the general number)")}
-          {wa("fleet", "Fleet")}
+          {wa("fleet", "Fleet (blank uses the general number)")}
         </CardContent>
       </Card>
       <Card>

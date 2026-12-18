@@ -3,26 +3,30 @@
 import { ArrowRight } from "lucide-react"
 import { useState } from "react"
 
-import { Stepper } from "@/components/kit"
+import { Stepper, useDraft } from "@/components/kit"
 import { useQuoteSender } from "@/components/quote-ready"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { tripCount, type TripItems } from "@/lib/cart"
-import { rupees, tripQuote, tripTotal, validateTour, type Errors, type TourForm } from "@/lib/quote"
+import { rupees, tripQuote, tripTotal, validateTour, waNumbers, type Errors, type TourForm } from "@/lib/quote"
 import { contact } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-const blank: TourForm = { name: "", mobile: "", email: "", date: "", adults: 2, children: 0, pickup: "", notes: "" }
+const blank: TourForm = { name: "", mobile: "", email: "", date: "", adults: 2, children: 0, pickup: "", notes: "", days: 1 }
 const today = () => new Date().toLocaleDateString("en-CA")
 
 /** One enquiry for whatever is in `items`. Trip details first, contact details last. `stickyTotal` pins the total and send button to the bottom of a scrolling sheet. */
 export function TripQuoteForm({ items, stickyTotal, onSent }: { items: TripItems; stickyTotal?: boolean; onSent?: () => void }) {
   const send = useQuoteSender()
-  const [f, setF] = useState<TourForm>(blank)
+  const [f, setF] = useDraft<TourForm>("draft-trip", blank)
   const [errors, setErrors] = useState<Errors>({})
-  const { whatsapp: wa, gstPercent } = contact.use()
+  const c = contact.use()
+  const wa = waNumbers(c)
+  const gstPercent = c.gstPercent
+  const days = f.days ?? 1
+  const total = tripTotal(items, f.adults, f.children, days)
   const phone = items.packages.length ? wa.packages : items.tours.length ? wa.tours : wa.fleet
   const set = (k: keyof TourForm, v: string | number) => setF((p) => ({ ...p, [k]: v }))
 
@@ -41,8 +45,9 @@ export function TripQuoteForm({ items, stickyTotal, onSent }: { items: TripItems
         {text("pickup", "Hotel or pickup area", { placeholder: "e.g. Patong, Phuket", autoComplete: "off" })}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Stepper label="Adults" min={1} value={f.adults} onChange={(n) => set("adults", n)} />
-        <Stepper label="Children" value={f.children} onChange={(n) => set("children", n)} />
+        <div id="q-adults" tabIndex={-1}><Stepper label="Adults" min={1} value={f.adults} onChange={(n) => set("adults", n)} /></div>
+        <Stepper label="Children (under 12)" value={f.children} onChange={(n) => set("children", n)} />
+        {items.cars.length > 0 && <Stepper label="Days with the car" min={1} value={days} onChange={(n) => set("days", n)} />}
       </div>
       {errors.adults && <p role="alert" className="text-sm text-destructive">{errors.adults}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -57,7 +62,7 @@ export function TripQuoteForm({ items, stickyTotal, onSent }: { items: TripItems
       <div className={cn("flex flex-wrap items-center justify-between gap-3", stickyTotal && "sticky bottom-0 -mx-5 border-t bg-card/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur")}>
         <p className="leading-tight">
           <span className="block text-xs text-muted-foreground">Estimated total, plus {gstPercent}% GST</span>
-          <span key={tripTotal(items, f.adults, f.children)} className="rise block font-display text-2xl tabular-nums">{rupees(tripTotal(items, f.adults, f.children))}</span>
+          <span key={total} className="rise block font-display text-2xl tabular-nums">{rupees(total)}</span>
         </p>
         <Button
           type="button"
@@ -68,7 +73,11 @@ export function TripQuoteForm({ items, stickyTotal, onSent }: { items: TripItems
             const e = validateTour(f)
             setErrors(e)
             const first = Object.keys(e)[0]
-            if (first) return void document.getElementById(`q-${first}`)?.focus()
+            if (first) {
+              const el = document.getElementById(`q-${first}`)
+              el?.scrollIntoView({ block: "center" })
+              return void el?.focus({ preventScroll: true })
+            }
             if (tripCount(items) > 0) send(tripQuote(items, f, gstPercent, phone)).then(onSent)
           }}
         >

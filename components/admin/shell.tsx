@@ -1,12 +1,13 @@
 "use client"
 
-import { LogOut, Menu } from "lucide-react"
+import { ExternalLink, LogOut, Menu } from "lucide-react"
 import { useState } from "react"
 
 import { Wordmark } from "@/components/brand"
 import { BlogsAdmin } from "@/components/admin/blogs"
 import { ContactAdmin } from "@/components/admin/contact"
 import { FleetAdmin } from "@/components/admin/fleet"
+import { leaveEdit } from "@/components/admin/list"
 import { Login } from "@/components/admin/login"
 import { PackagesAdmin } from "@/components/admin/packages"
 import { StaffAdmin } from "@/components/admin/staff"
@@ -54,7 +55,9 @@ export function Admin() {
 function Shell({ me, onLogout }: { me: ReturnType<typeof staff.get>[number]; onLogout: () => void }) {
   const c = contact.use()
   const items = [...SECTIONS.filter((s) => canManage(me, s.key)), ...(me.role === "owner" ? [{ key: "staff", label: "Staff" }] : [])]
-  const [active, setActive] = useState(items[0]?.key ?? "")
+  // The open section survives a reload (this tab only).
+  const [active, setActiveRaw] = useState(() => { try { return sessionStorage.getItem(KEY + "-section") ?? "" } catch { return "" } })
+  const setActive = (k: string) => { setActiveRaw(k); try { sessionStorage.setItem(KEY + "-section", k) } catch {} }
   const [open, setOpen] = useState(false)
   const current = items.find((i) => i.key === active) ?? items[0]
 
@@ -63,7 +66,7 @@ function Shell({ me, onLogout }: { me: ReturnType<typeof staff.get>[number]; onL
       {items.map((i) => (
         <button
           key={i.key}
-          onClick={() => { setActive(i.key); setOpen(false) }}
+          onClick={() => { if (i.key !== current?.key && !leaveEdit()) return; setActive(i.key); setOpen(false) }}
           className={cn("rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-muted", current?.key === i.key && "bg-primary text-primary-foreground hover:bg-primary")}
         >
           {i.label}
@@ -74,7 +77,8 @@ function Shell({ me, onLogout }: { me: ReturnType<typeof staff.get>[number]; onL
   const foot = (
     <div className="grid gap-2 border-t pt-4">
       <p className="truncate text-sm text-muted-foreground">{me.name}</p>
-      <Button variant="outline" size="sm" onClick={onLogout}><LogOut /> Log out</Button>
+      <a href="/" target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"><ExternalLink className="size-4" /> View the site</a>
+      <Button variant="outline" size="sm" onClick={() => leaveEdit() && onLogout()}><LogOut /> Log out</Button>
     </div>
   )
   const brand = <Wordmark />

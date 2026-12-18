@@ -7,11 +7,11 @@ import { useState } from "react"
 import { AddToTrip } from "@/components/add-to-trip"
 import { Mosaic } from "@/components/gallery"
 import { Itinerary, type Stop } from "@/components/itinerary"
-import { Badge, Booked, Chip, PageHeader, Pills, PriceTag, ProductCard, SectionHeading, surface, WhatsAppButton } from "@/components/kit"
+import { Badge, Booked, Chip, MobileBar, PageHeader, Pills, PriceTag, ProductCard, SectionHeading, surface, WhatsAppButton } from "@/components/kit"
 import { Reveal } from "@/components/reveal"
 import { TripQuoteForm } from "@/components/trip-quote-form"
 import { buttonVariants } from "@/components/ui/button"
-import { rupees, sale } from "@/lib/quote"
+import { rupees, sale, waNumbers } from "@/lib/quote"
 import { contact, tours } from "@/lib/store"
 import type { DayTour } from "@/lib/types"
 
@@ -19,13 +19,13 @@ const route = (t: DayTour) => t.stops.map((s) => s.name).join(" • ")
 
 export function TourList() {
   const all = tours.use().filter((t) => t.published)
-  const places = [...new Set(all.map((t) => t.location))]
+  const places = [...new Set(all.map((t) => t.location.trim()).filter(Boolean))]
   const [loc, setLoc] = useState("")
-  const shown = loc ? all.filter((t) => t.location === loc) : all
+  const shown = loc ? all.filter((t) => t.location.trim() === loc) : all
   return (
     <main>
       <PageHeader eyebrow="Day tours" title="Pick your days out" sub="Full-day and half-day trips with hotel pickup. Add a few to your trip and send one request.">
-        <Pills label="Filter by location" value={loc} onChange={setLoc} options={["", ...places].map((p) => ({ value: p, label: p ? `${p} (${all.filter((t) => t.location === p).length})` : `All (${all.length})` }))} />
+        <Pills label="Filter by location" value={loc} onChange={setLoc} options={["", ...places].map((p) => ({ value: p, label: p ? `${p} (${all.filter((t) => t.location.trim() === p).length})` : `All (${all.length})` }))} />
       </PageHeader>
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         <Reveal key={loc} stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -142,7 +142,7 @@ export function Covered({ inc, exc }: { inc: string[]; exc: string[] }) {
 export function TourDetail({ id }: { id: string }) {
   const list = tours.use()
   const ready = tours.useReady()
-  const wa = contact.use().whatsapp.tours
+  const wa = waNumbers(contact.use()).tours
   const t = list.find((x) => x.id === id && x.published)
   if (!t) return ready ? <NotFound what="Tour" href="/tours" back="Back to day tours" /> : <DetailSkeleton />
 
@@ -196,13 +196,13 @@ export function TourDetail({ id }: { id: string }) {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <PriceTag from price={t.price} discountPrice={null} unit="" />
+      <MobileBar>
+        <PriceTag from price={sale(t)} discountPrice={null} unit="" />
         <div className="flex shrink-0 gap-2">
           <AddToTrip id={t.id} name={t.title} compact />
-          <a href="#quote" className={buttonVariants({ variant: "sun" }) + " font-semibold"}>Book this tour</a>
+          <a href="#quote" className={buttonVariants({ variant: "sun" }) + " font-semibold"}><span>Book<span className="max-[359px]:hidden"> this tour</span></span></a>
         </div>
-      </div>
+      </MobileBar>
     </main>
   )
 }

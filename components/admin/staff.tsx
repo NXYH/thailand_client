@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { hashPassword, SECTIONS } from "@/lib/auth"
+import { validEmail } from "@/lib/quote"
 import { newId } from "@/lib/image"
 import { staff } from "@/lib/store"
 import type { Section, Staff } from "@/lib/types"
@@ -29,7 +30,7 @@ export function StaffAdmin() {
   const save = async () => {
     if (!draft) return
     const email = draft.email.trim()
-    if (!draft.name.trim() || !email.includes("@")) return setError("Enter a name and a valid email.")
+    if (!draft.name.trim() || !email || !validEmail(email)) return setError("Enter a name and a valid email.")
     if (draft.isNew && list.some((s) => s.email.toLowerCase() === email.toLowerCase())) return setError("That email already has an account.")
     if ((draft.isNew || draft.password) && draft.password.length < 8) return setError("Use a password of at least 8 characters.")
     const old = list.find((s) => s.id === draft.id)
@@ -49,7 +50,7 @@ export function StaffAdmin() {
           <TextField label="Name" value={draft.name} onChange={(name) => set({ name })} />
           {/* The password hash includes the email, so email is fixed once the account exists. */}
           {draft.isNew ? <TextField label="Email" type="email" value={draft.email} onChange={(email) => set({ email })} /> : <p className="text-sm text-muted-foreground">Email: {draft.email}</p>}
-          <TextField label={draft.isNew ? "Password" : "Reset password"} type="text" value={draft.password} onChange={(password) => set({ password })} hint={draft.isNew ? "At least 8 characters" : "Leave blank to keep the current password"} error={error} />
+          <TextField label={draft.isNew ? "Password" : "Reset password"} type="password" autoComplete="new-password" value={draft.password} onChange={(password) => set({ password })} hint={draft.isNew ? "At least 8 characters" : "Leave blank to keep the current password"} error={error} />
           {draft.role === "staff" && (
             <fieldset className="grid gap-2">
               <legend className="mb-1 text-sm font-medium">Can manage</legend>

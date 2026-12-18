@@ -1,11 +1,17 @@
 "use client"
 
 import { Mail, MapPin, Phone, Star } from "lucide-react"
+import { useState } from "react"
 
 import { PageHeader, SectionHeading, surface, WhatsAppButton } from "@/components/kit"
 import { Reveal } from "@/components/reveal"
 import { RichHtml } from "@/components/rich-html"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { waNumbers } from "@/lib/quote"
 import { contact, testimonials } from "@/lib/store"
 import type { Testimonial } from "@/lib/types"
 
@@ -53,7 +59,7 @@ export function TestimonialCard({ t }: { t: Testimonial }) {
 export function AboutPage() {
   const c = contact.use()
   const points = [
-    ["Plain prices", "Every price is in rupees and says what it covers. GST and TCS are shown, never tucked away."],
+    ["Plain prices", "Every price is in rupees and says what it covers. GST is shown as its own line, never tucked away."],
     ["One team, start to finish", "The people who plan your trip are the people on the phone when you land."],
     ["Made for Indian families", "Vegetarian and Jain meals, Hindi-speaking help and pickups that suit kids and grandparents."],
   ]
@@ -82,6 +88,37 @@ export function AboutPage() {
   )
 }
 
+/** Write once, then pick how to send it. ponytail: no backend yet, so it hands the message to WhatsApp or the mail app; the backend adds a plain "Send". */
+function ContactForm({ phone, email }: { phone: string; email: string }) {
+  const [name, setName] = useState("")
+  const [msg, setMsg] = useState("")
+  const [tried, setTried] = useState(false)
+  const text = `Hi, I'm ${name.trim()}.\n${msg.trim()}`
+  const ok = () => (setTried(true), !!name.trim() && !!msg.trim())
+  return (
+    <form noValidate onSubmit={(e) => e.preventDefault()} className={surface + " mt-10 grid gap-4 p-5 sm:p-8"}>
+      <div>
+        <h2 className="font-display text-2xl">Write to us</h2>
+        <p className="mt-1 text-muted-foreground">Tell us your dates, who is travelling and what you have in mind.</p>
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="c-name">Your name</Label>
+        <Input id="c-name" value={name} autoComplete="name" aria-invalid={tried && !name.trim()} onChange={(e) => setName(e.target.value)} />
+        {tried && !name.trim() && <p role="alert" className="text-sm text-destructive">Enter your name</p>}
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="c-msg">Your message</Label>
+        <Textarea id="c-msg" rows={5} value={msg} aria-invalid={tried && !msg.trim()} placeholder="e.g. 2 adults and 1 child, 6 nights in March, beaches and one day in Bangkok" onChange={(e) => setMsg(e.target.value)} />
+        {tried && !msg.trim() && <p role="alert" className="text-sm text-destructive">Write a short message</p>}
+      </div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <WhatsAppButton variant="solid" size="lg" label="Send on WhatsApp" phone={phone} text={text} onBeforeOpen={ok} />
+        {email.trim() && <Button type="button" variant="outline" size="lg" onClick={() => ok() && (location.href = `mailto:${email}?subject=${encodeURIComponent("Thailand trip enquiry")}&body=${encodeURIComponent(text)}`)}><Mail /> Send by email</Button>}
+      </div>
+    </form>
+  )
+}
+
 const contactFaq: [string, string][] = [
   ["How fast do you reply?", "Within a few hours during our opening hours. WhatsApp is the quickest."],
   ["Do I need to pay to enquire?", "No. Enquiries are free, and you pay only when you confirm a booking."],
@@ -90,15 +127,16 @@ const contactFaq: [string, string][] = [
 
 export function ContactPage() {
   const c = contact.use()
+  const wa = waNumbers(c)
   const hi = (what: string) => `Hi, I'd like to ask about ${what} in Thailand.`
   return (
     <main>
       <PageHeader eyebrow="Contact" title="Talk to us" sub={`WhatsApp is quickest. We are here ${c.hours}.`}>
         <p className="mb-3 text-sm font-medium">Message us about</p>
         <div className="flex flex-wrap gap-3">
-          <WhatsAppButton variant="solid" size="lg" phone={c.whatsapp.tours} text={hi("day tours")} label="Day tours" />
-          <WhatsAppButton variant="solid" size="lg" phone={c.whatsapp.packages} text={hi("holiday packages")} label="Packages" />
-          <WhatsAppButton variant="solid" size="lg" phone={c.whatsapp.fleet} text={hi("private cars")} label="Private cars" />
+          <WhatsAppButton variant="solid" size="lg" phone={wa.tours} text={hi("day tours")} label="Day tours" />
+          <WhatsAppButton variant="solid" size="lg" phone={wa.packages} text={hi("holiday packages")} label="Packages" />
+          <WhatsAppButton variant="solid" size="lg" phone={wa.fleet} text={hi("private cars")} label="Private cars" />
         </div>
       </PageHeader>
       <div className={wrap}>
@@ -113,6 +151,7 @@ export function ContactPage() {
           return href ? <a key={label as string} href={href as string} className={surface + " flex items-center gap-4 p-5 transition duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-lift active:scale-[0.985]"}>{body}</a> : <div key={label as string} className={surface + " flex items-center gap-4 p-5"}>{body}</div>
         })}
       </div>
+      <ContactForm phone={wa.packages} email={c.email} />
       <div className="mt-16 grid gap-x-16 lg:grid-cols-[1fr_1.4fr]">
         <SectionHeading title="Quick answers" sub="Before you write to us." />
         <Faq items={contactFaq} />

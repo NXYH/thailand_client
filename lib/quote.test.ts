@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   addonCost, durationLabel, cheapestTier, fitsGroup, fromPrice, packageLines, packageQuote, packageTotal, quoteCode, quoteMessage, quoteTotals,
-  rupees, tourTotal, transferPrice, transferQuote, tripLines, tripQuote, validatePackage, validateTransfer, validEmail, vehicleClassFor, whatsappUrl,
+  rupees, tourTotal, transferPrice, transferQuote, tripLines, tripQuote, tripTotal, validatePackage, validateTour, validateTransfer, waNumbers, encodeQuote, decodeQuote, validEmail, vehicleClassFor, whatsappUrl,
   type PackageForm, type TourForm, type TransferForm,
 } from "./quote.ts"
 import type { Addon, DayTour, Package, Transfers, Vehicle } from "./types.ts"
@@ -121,4 +121,26 @@ test("quotes", () => {
   const tq = transferQuote(cfg, tf0, 5, "")
   assert.deepEqual(tq.lines, [{ label: "Airport to hotel: Phuket Airport to Patong", detail: "Sedan", amount: 2000 }])
   assert.ok(tq.details.some(([k, v]) => k === "Passengers" && v === "2 adults, 1 child"))
+})
+
+test("round 3: dates, car days, WhatsApp fallback, shareable quotes", () => {
+  const tf2: TourForm = { ...who, date: "", adults: 2, children: 0, pickup: "", notes: "" }
+  assert.deepEqual(Object.keys(validateTour(tf2)), ["date"])
+  assert.deepEqual(validateTour({ ...tf2, date: "2027-01-05" }), {})
+  assert.ok(validatePackage({ ...pf, date: "" }).date)
+
+  const cars = { tours: [], packages: [], cars: [{ id: "c", name: "Innova", seats: 6, pricePerDay: 4000, published: true } as Vehicle] }
+  assert.equal(tripTotal(cars, 2, 0), 4000)
+  assert.equal(tripTotal(cars, 2, 0, 3), 12000)
+  assert.deepEqual(tripLines(cars, 2, 0, 3).map((l) => l.amount), [12000])
+
+  assert.deepEqual(waNumbers({ phone: "+66 1", whatsapp: { tours: "", packages: "+66 2", fleet: " " } }), { tours: "+66 2", packages: "+66 2", fleet: "+66 2" })
+  assert.equal(waNumbers({ phone: "+66 1", whatsapp: { tours: "+66 3", packages: "", fleet: "" } }).fleet, "+66 1")
+
+  const q = { ...tripQuote(cars, { ...tf2, name: "Priya ₹ शर्मा", date: "2027-01-05", days: 2 }, 5, "+66 81"), code: "IG-270105-AB2C", date: "2027-01-01T00:00:00.000Z" }
+  const data = encodeQuote(q)
+  assert.match(data, /^[\w-]+$/)
+  assert.deepEqual(decodeQuote(data), q)
+  assert.equal(decodeQuote("not-a-quote"), null)
+  assert.equal(decodeQuote(encodeQuote({ ...q, lines: "x" } as never)), null)
 })

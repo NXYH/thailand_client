@@ -66,6 +66,7 @@ function Editor({ item, save, cancel }: { item: Package; save: (p: Package) => v
 
   const errors: string[] = []
   if (!p.title.trim()) errors.push("Give the package a title (Basics tab).")
+  if (p.days.length > 0 && !(p.nights >= 0 && p.nights <= p.days.length)) errors.push(`Nights should be between 0 and ${p.days.length}, the number of days (Basics tab).`)
   if (p.tiers.length === 0) errors.push("Add at least one hotel tier (Pricing tab).")
   else if (!p.tiers.every((t) => t.prices.adult.price > 0)) errors.push("Every tier needs an adult price above 0 (Pricing tab).")
   const badSale = p.tiers.some((t) => AGES.some(({ key }) => { const a = t.prices[key]; return a.discountPrice !== null && !(a.discountPrice > 0 && a.discountPrice < a.price) }))
@@ -226,7 +227,7 @@ export function PackagesAdmin() {
       title={(p) => p.title}
       subtitle={(p) => `${p.days.length} days · ${p.tiers.length} ${p.tiers.length === 1 ? "tier" : "tiers"}`}
       image={(p) => p.images[0]}
-      blank={() => ({ id: newId(), title: "", days: [], nights: 0, themes: [], description: "", images: [], flightIncluded: false, tiers: [], inclusions: [], exclusions: [], hotels: [], addons: [], paymentPolicy: "", published: true })}
+      blank={() => ({ id: newId(), title: "", days: [], nights: 0, themes: [], description: "", images: [], flightIncluded: false, tiers: [], inclusions: [], exclusions: [], hotels: [], addons: [], paymentPolicy: "", published: false })}
       editor={(item, save, cancel) => <Editor item={item} save={save} cancel={cancel} />}
     />
   )

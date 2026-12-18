@@ -2,7 +2,7 @@
 
 import { ArrowRight, ArrowUpRight, Flame, MessageCircle, Minus, Plus } from "lucide-react"
 import Link from "next/link"
-import { ViewTransition } from "react"
+import { useEffect, useRef, useState, ViewTransition } from "react"
 
 import { Slideshow } from "@/components/slideshow"
 import { Button } from "@/components/ui/button"
@@ -160,6 +160,42 @@ export function Stepper({ label, value, onChange, min = 0 }: { label: string; va
         <output aria-label={`${label} count`} className="w-7 text-center text-lg font-semibold tabular-nums">{value}</output>
         <button type="button" aria-label={`More ${label}`} onClick={() => onChange(value + 1)} className={btn}><Plus className="size-4" /></button>
       </span>
+    </div>
+  )
+}
+
+/** Form state that survives leaving the page and coming back (this tab only), so "Edit details" on a quote finds the form as it was left. */
+export function useDraft<T>(key: string, initial: T) {
+  const [value, setValue] = useState(initial)
+  const loaded = useRef(false)
+  useEffect(() => {
+    // Read after mount so the server and first client render agree.
+    if (!loaded.current) {
+      loaded.current = true
+      try {
+        const saved = sessionStorage.getItem(key)
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (saved) return setValue({ ...initial, ...JSON.parse(saved) })
+      } catch {}
+    }
+    try { sessionStorage.setItem(key, JSON.stringify(value)) } catch {}
+  }, [key, value]) // eslint-disable-line react-hooks/exhaustive-deps
+  return [value, setValue] as const
+}
+
+/** Phone bottom bar on detail pages. Steps aside while the quote form (#quote) is on screen, so it never covers the form it points to. */
+export function MobileBar({ children }: { children: React.ReactNode }) {
+  const [atForm, setAtForm] = useState(false)
+  useEffect(() => {
+    const form = document.getElementById("quote")
+    if (!form) return
+    const io = new IntersectionObserver(([e]) => setAtForm(e!.isIntersecting), { rootMargin: "0px 0px -25% 0px" })
+    io.observe(form)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <div className={cn("fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-300 lg:hidden", atForm && "translate-y-full")} inert={atForm}>
+      {children}
     </div>
   )
 }

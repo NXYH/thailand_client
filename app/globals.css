@@ -56,18 +56,18 @@
 }
 
 :root {
-    /* Brand colours are locked: sea blue for actions, sun for accents, sand for warm surfaces. */
+    /* Brand colours are locked: sea blue for actions, sun for accents. Surfaces are cool whites tinted with the brand blue. */
     --ink: #10263a;
     --sun: #ffd23f;
     --leaf: #25d366;
-    --sand: #f7ecd0; /* panels: one step deeper than the cream page */
+    --sand: #e3eff4; /* panels: one step deeper than the page. Name kept from the old cream theme. */
     --deep: #0b3f54; /* dark shade of primary, for bands */
 
-    --background: #fcf6e8; /* cream day theme */
+    --background: #f6fafc; /* cool white day theme */
     --foreground: var(--ink);
-    --card: #fffdf7;
+    --card: #fff;
     --card-foreground: var(--ink);
-    --popover: #fffdf7;
+    --popover: #fff;
     --popover-foreground: var(--ink);
     --primary: #106482;
     --primary-foreground: #fff;
@@ -82,7 +82,7 @@
     --input: #8fa3af;
     --ring: #106482;
     --radius: 1rem;
-    --glow: rgb(255 210 63 / 0.22);
+    --glow: rgb(16 100 130 / 0.07);
     --glow-2: rgb(16 100 130 / 0.1);
 }
 
@@ -191,7 +191,7 @@
     --primary-foreground: #fff;
     --muted-foreground: #4f6575;
     --border: #d9e1e5;
-    --sand: #f7ecd0;
+    --sand: #e3eff4;
   }
   body {
     background-image: none;

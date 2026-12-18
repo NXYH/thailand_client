@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { toast } from "sonner"
 
 import { ImagesField, ListField, NumberField, TextField, Toggle } from "@/components/admin/fields"
 import { AdminList } from "@/components/admin/list"
@@ -11,7 +12,7 @@ import { Label } from "@/components/ui/label"
 import { newId } from "@/lib/image"
 import { CLASSES, rateKey, rupees, SERVICES } from "@/lib/quote"
 import { fleet, transfers } from "@/lib/store"
-import type { Vehicle } from "@/lib/types"
+import type { Transfers, Vehicle } from "@/lib/types"
 
 const TYPES: Vehicle["type"][] = ["Sedan", "SUV", "Van", "Minibus", "Coach"]
 
@@ -52,35 +53,63 @@ function Editor({ item, save, cancel }: { item: Vehicle; save: (v: Vehicle) => v
   )
 }
 
-/** Fixed transfer prices: one row per area, one column per vehicle class, for each service. */
+/** Fixed transfer prices: one row per area, one column per vehicle class, for each service. Nothing goes live until Save. */
 function Rates() {
-  const cfg = transfers.use()
-  const price = (key: string, cls: string, v: string) => transfers.set({ ...cfg, rates: { ...cfg.rates, [key]: { ...cfg.rates[key], [cls]: Number(v) || 0 } } })
+  // Mount the editor only after storage has loaded, so it starts from the saved rates.
+  return transfers.useReady() ? <RatesEditor initial={transfers.get()} /> : <p className="text-muted-foreground">Loading…</p>
+}
+
+function RatesEditor({ initial }: { initial: Transfers }) {
+  const [cfg, setCfg] = useState(initial)
+  const [dirty, setDirty] = useState(false)
+  const change = (next: Transfers) => { setCfg(next); setDirty(true) }
+  const price = (key: string, cls: string, v: string) => change({ ...cfg, rates: { ...cfg.rates, [key]: { ...cfg.rates[key], [cls]: Number(v) || 0 } } })
+  // Rates are stored under the area name. While the number of lines stays the same, an edited line is a rename, so its prices move with it.
+  const setZones = (zones: string[]) => {
+    const rates = { ...cfg.rates }
+    if (zones.length === cfg.zones.length)
+      zones.forEach((z, i) => {
+        const old = cfg.zones[i]!
+        if (z !== old && !cfg.zones.includes(z))
+          for (const s of SERVICES) if (rates[rateKey(s.key, old)]) { rates[rateKey(s.key, z)] = rates[rateKey(s.key, old)]!; delete rates[rateKey(s.key, old)] }
+      })
+    change({ zones, rates })
+  }
+  const save = async () => {
+    if (new Set(cfg.zones).size !== cfg.zones.length) return void toast.error("Two areas have the same name. Give each its own name.")
+    if (await transfers.set(cfg)) { setDirty(false); toast.success("Transfer rates saved") }
+  }
   return (
     <Card>
       <CardHeader><CardTitle>Transfer rates (₹, before GST)</CardTitle></CardHeader>
       <CardContent className="grid gap-6">
-        {/* ponytail: rates are stored under the area name, so renaming an area clears its prices. Give areas ids if that bites. */}
-        <ListField label="Drop-off areas" value={cfg.zones} onChange={(zones) => transfers.set({ ...cfg, zones })} placeholder="Patong" />
+        <ListField label="Drop-off areas" value={cfg.zones} onChange={setZones} placeholder="Patong" />
         {SERVICES.map((s) => (
-          <div key={s.key} className="overflow-x-auto">
-            <table className="w-full min-w-[34rem] text-sm">
-              <caption className="mb-2 text-left font-semibold">{s.label}{s.key === "driver" && " (per day)"}</caption>
-              <thead><tr className="text-left text-muted-foreground"><th className="pb-1 font-medium">Area</th>{CLASSES.map((c) => <th key={c.key} className="pb-1 pl-2 font-medium">{c.label}</th>)}</tr></thead>
-              <tbody>
-                {cfg.zones.map((z) => (
-                  <tr key={z}>
-                    <th scope="row" className="py-1 pr-2 text-left font-normal">{z}</th>
-                    {CLASSES.map((c) => (
-                      <td key={c.key} className="py-1 pl-2"><Input type="number" min={0} className="h-10" aria-label={`${s.label}, ${z}, ${c.label}`} value={cfg.rates[rateKey(s.key, z)]?.[c.key] || ""} onChange={(e) => price(rateKey(s.key, z), c.key, e.target.value)} /></td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div key={s.key}>
+            <p className="mb-2 font-semibold">{s.label}{s.key === "driver" && " (per day)"}</p>
+            <p className="mb-2 text-xs text-muted-foreground sm:hidden">Swipe sideways to see all four vehicle types.</p>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[34rem] text-sm" aria-label={s.label}>
+                <thead><tr className="text-left text-muted-foreground"><th className="pb-1 font-medium">Area</th>{CLASSES.map((c) => <th key={c.key} className="pb-1 pl-2 font-medium">{c.label}</th>)}</tr></thead>
+                <tbody>
+                  {cfg.zones.map((z, i) => (
+                    <tr key={i}>
+                      <th scope="row" className="py-1 pr-2 text-left font-normal">{z}</th>
+                      {CLASSES.map((c) => (
+                        <td key={c.key} className="py-1 pl-2"><Input type="number" min={0} className="h-10" aria-label={`${s.label}, ${z}, ${c.label}`} value={cfg.rates[rateKey(s.key, z)]?.[c.key] || ""} onChange={(e) => price(rateKey(s.key, z), c.key, e.target.value)} /></td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         ))}
         <p className="text-sm text-muted-foreground">An empty price shows to customers as “On request”. Sedan carries 1 to 3 passengers, SUV 4 to 5, van 6 to 10. Premium is an upgrade for up to 5.</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button size="lg" onClick={save} disabled={!dirty}>Save transfer rates</Button>
+          {dirty && <p className="text-sm font-medium text-destructive" role="status">Unsaved changes. Customers still see the old rates.</p>}
+        </div>
       </CardContent>
     </Card>
   )
@@ -97,7 +126,7 @@ export function FleetAdmin() {
       title={(v) => v.name}
       subtitle={(v) => `${v.type} · ${v.seats} seats · ${rupees(v.pricePerDay)}/day`}
       image={(v) => v.images[0]}
-      blank={() => ({ id: newId(), name: "", type: "Sedan" as const, seats: 4, bags: 2, images: [], features: [], pricePerDay: 0, published: true })}
+      blank={() => ({ id: newId(), name: "", type: "Sedan" as const, seats: 4, bags: 2, images: [], features: [], pricePerDay: 0, published: false })}
       editor={(item, save, cancel) => <Editor item={item} save={save} cancel={cancel} />}
     />
     </div>

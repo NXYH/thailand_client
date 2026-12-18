@@ -21,14 +21,14 @@ function Field({ label, hint, error, id, children }: { label: string; hint?: str
   )
 }
 
-export function TextField({ label, value, onChange, textarea, type, hint, error }: { label: string; value: string; onChange: (v: string) => void; textarea?: boolean; type?: string; hint?: string; error?: string }) {
+export function TextField({ label, value, onChange, textarea, type, hint, error, autoComplete }: { label: string; value: string; onChange: (v: string) => void; textarea?: boolean; type?: string; hint?: string; error?: string; autoComplete?: string }) {
   const id = useId()
   return (
     <Field label={label} hint={hint} error={error} id={id}>
       {textarea ? (
         <Textarea id={id} value={value} rows={4} aria-invalid={!!error} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <Input id={id} type={type} value={value} aria-invalid={!!error} onChange={(e) => onChange(e.target.value)} />
+        <Input id={id} type={type} value={value} autoComplete={autoComplete} aria-invalid={!!error} onChange={(e) => onChange(e.target.value)} />
       )}
     </Field>
   )

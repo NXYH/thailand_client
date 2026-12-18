@@ -6,7 +6,7 @@ import { useState, ViewTransition } from "react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
-function Lightbox({ src, alt, onClose }: { src: string | null; alt: string; onClose: () => void }) {
+export function Lightbox({ src, alt, onClose }: { src: string | null; alt: string; onClose: () => void }) {
   return (
     <Dialog open={src !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-4xl p-2 sm:max-w-4xl">

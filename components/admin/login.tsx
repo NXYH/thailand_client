@@ -6,6 +6,7 @@ import { TextField } from "@/components/admin/fields"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { checkLogin, hashPassword } from "@/lib/auth"
+import { validEmail } from "@/lib/quote"
 import { newId } from "@/lib/image"
 import { staff } from "@/lib/store"
 
@@ -24,7 +25,7 @@ export function Login({ onLogin }: { onLogin: (id: string) => void }) {
     setBusy(true)
     try {
       if (first) {
-        if (!name.trim() || !email.includes("@")) return setError("Enter your name and a valid email.")
+        if (!name.trim() || !email.trim() || !validEmail(email.trim())) return setError("Enter your name and a valid email.")
         if (password.length < 8) return setError("Use a password of at least 8 characters.")
         const owner = { id: newId(), name: name.trim(), email: email.trim(), passHash: await hashPassword(email.trim(), password), role: "owner" as const, sections: [] }
         if (await staff.set([owner])) onLogin(owner.id)

@@ -52,7 +52,9 @@ export function TripSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
                 </li>
               ))}
             </ul>
-            <TripQuoteForm items={trip} stickyTotal onSent={() => onOpenChange(false)} />
+            {trip.packages.length > 0 && <p className="-mt-2 text-sm text-muted-foreground">Packages here are estimated for adults and children at the lowest hotel tier. To choose hotels, add-ons or add toddlers and infants, quote the package from its own page.</p>}
+            {/* The trip is emptied once its quote is made, so the next visit starts clean. */}
+            <TripQuoteForm items={trip} stickyTotal onSent={() => { cart.set([]); onOpenChange(false) }} />
           </div>
         )}
       </SheetContent>

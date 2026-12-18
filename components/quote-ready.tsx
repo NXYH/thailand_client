@@ -1,12 +1,14 @@
 "use client"
 
-import { CircleCheck, Download } from "lucide-react"
+import { ArrowLeft, Download, Share2 } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { useSyncExternalStore } from "react"
+import { toast } from "sonner"
 
 import { surface, WhatsAppButton } from "@/components/kit"
 import { DetailSkeleton, NotFound } from "@/components/tours"
 import { Button } from "@/components/ui/button"
-import { NOTE, quoteCode, quoteMessage, quoteTotals, rupees } from "@/lib/quote"
+import { decodeQuote, encodeQuote, NOTE, quoteCode, quoteMessage, quoteTotals, rupees } from "@/lib/quote"
 import { contact, quotes } from "@/lib/store"
 import type { Quote } from "@/lib/types"
 
@@ -17,16 +19,35 @@ export function useQuoteSender() {
   return async (draft: Omit<Quote, "code" | "date">) => {
     const q: Quote = { ...draft, code: quoteCode(), date: new Date().toISOString() }
     await quotes.set([...quotes.get().slice(-49), q])
-    router.push(`/quote/${q.code}`)
+    // The quote also rides in the #fragment, so the link opens on any device (see encodeQuote).
+    router.push(`/quote/${q.code}#${encodeQuote(q)}`)
   }
 }
 
+const onHash = (fn: () => void) => {
+  window.addEventListener("hashchange", fn)
+  return () => window.removeEventListener("hashchange", fn)
+}
+
 export function QuoteReady({ code }: { code: string }) {
-  const q = quotes.use().find((x) => x.code === code)
+  const saved = quotes.use().find((x) => x.code === code)
   const ready = quotes.useReady()
   const c = contact.use()
+  const router = useRouter()
+  const hash = useSyncExternalStore(onHash, () => location.hash.slice(1), () => "")
+  const shared = hash ? decodeQuote(hash) : null
+  const q = saved ?? (shared?.code === code ? shared : undefined)
+  const mine = !!saved // made on this device, so "Edit details" has a form to go back to
   if (!q) return ready ? <NotFound what="Quote" href="/" back="Back to home" /> : <DetailSkeleton />
   const { subtotal, gst, total } = quoteTotals(q)
+  const share = async () => {
+    const url = `${location.origin}/quote/${q.code}#${encodeQuote(q)}`
+    try {
+      if (navigator.share) return await navigator.share({ title: `${c.name} quote ${q.code}`, url })
+      await navigator.clipboard.writeText(url)
+      toast.success("Link copied")
+    } catch {} // share sheet dismissed
+  }
   const money = (l: Quote["lines"][number]) => (l.amount ? rupees(l.amount) : l.detail?.includes("free") ? "Free" : "On request")
 
   return (
@@ -38,9 +59,14 @@ export function QuoteReady({ code }: { code: string }) {
       </div>
 
       <div className="rise text-center print:text-left">
-        <CircleCheck className="pop mx-auto size-14 text-[#0f7a40] dark:text-leaf print:hidden" />
-        <h1 className="mt-4 font-display text-[2.5rem] sm:text-6xl print:mt-0 print:text-3xl">Your quote is ready</h1>
-        <p className="mt-3 text-lg text-muted-foreground print:hidden">Save it as a PDF, or send it to us on WhatsApp and we will confirm it.</p>
+        <h1 className="font-display text-[2.5rem] sm:text-6xl print:text-3xl">Your quote is ready</h1>
+        {mine && (
+          <div className="mx-auto mt-6 max-w-xl rounded-3xl bg-sun/25 p-5 ring-1 ring-sun print:hidden">
+            <p className="text-lg font-semibold">One step left: send it to us</p>
+            <p className="mt-1 text-muted-foreground">We have not received this yet. Send it on WhatsApp and we will check availability and confirm your price.</p>
+            <WhatsAppButton variant="solid" size="lg" className="mt-4 h-14 w-full text-base font-semibold" label="Send on WhatsApp" phone={q.phone} text={() => quoteMessage(q)} />
+          </div>
+        )}
       </div>
 
       <div className={surface + " mt-8 overflow-hidden print:shadow-none print:ring-0"}>
@@ -70,17 +96,19 @@ export function QuoteReady({ code }: { code: string }) {
               ))}
             </tbody>
             <tfoot className="tabular-nums">
-              <tr><td className="pt-3 text-right text-muted-foreground">Subtotal</td><td className="pt-3 text-right">{rupees(subtotal)}</td></tr>
-              <tr><td className="py-1 text-right text-muted-foreground">GST ({q.gstPercent}%)</td><td data-testid="quote-gst" className="py-1 text-right">{rupees(gst)}</td></tr>
-              <tr><td className="pt-2 text-right font-semibold">Total</td><td data-testid="quote-total" className="pt-2 text-right font-display text-2xl">{rupees(total)}</td></tr>
+              <tr><td className="pt-3 pr-4 text-right text-muted-foreground">Subtotal</td><td className="pt-3 text-right">{rupees(subtotal)}</td></tr>
+              <tr><td className="py-1 pr-4 text-right text-muted-foreground">GST ({q.gstPercent}%)</td><td data-testid="quote-gst" className="py-1 text-right">{rupees(gst)}</td></tr>
+              <tr><td className="pt-2 pr-4 text-right font-semibold">Total</td><td data-testid="quote-total" className="pt-2 text-right font-display text-2xl">{rupees(total)}</td></tr>
             </tfoot>
           </table>
           <p className="text-sm text-muted-foreground">{NOTE}</p>
         </div>
 
         <div className="flex flex-col gap-3 border-t p-5 sm:flex-row sm:justify-end sm:px-8 print:hidden">
+          {mine && <Button type="button" variant="ghost" size="lg" className="sm:mr-auto" onClick={() => router.back()}><ArrowLeft /> Edit details</Button>}
+          <Button type="button" variant="outline" size="lg" onClick={share}><Share2 /> Share link</Button>
           <Button type="button" variant="outline" size="lg" onClick={() => window.print()}><Download /> Download PDF</Button>
-          <WhatsAppButton variant="solid" size="lg" label="Send on WhatsApp" phone={q.phone} text={() => quoteMessage(q)} />
+          {!mine && <WhatsAppButton variant="solid" size="lg" label="Ask about this quote" phone={q.phone} text={`Hi, I have a question about quote ${q.code}.`} />}
         </div>
       </div>
       <p className="mt-4 text-center text-sm text-muted-foreground print:hidden">“Download PDF” opens your print window. Choose “Save as PDF” there.</p>

@@ -48,7 +48,7 @@ export function TestimonialsAdmin() {
       title={(t) => t.name}
       subtitle={(t) => `${t.city} · ${"★".repeat(t.rating)} · ${t.product}`}
       image={(t) => t.photo}
-      blank={() => ({ id: newId(), name: "", city: "", product: "", quote: "", rating: 5, published: true })}
+      blank={() => ({ id: newId(), name: "", city: "", product: "", quote: "", rating: 5, published: false })}
       editor={(item, save, cancel) => <Editor item={item} save={save} cancel={cancel} />}
     />
   )

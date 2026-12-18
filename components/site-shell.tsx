@@ -12,12 +12,14 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { useTrip } from "@/components/add-to-trip"
 import { tripCount } from "@/lib/cart"
-import { rupees, tripTotal, whatsappUrl } from "@/lib/quote"
-import { contact, fleet, packages, tours } from "@/lib/store"
+import { rupees, tripTotal, waNumbers, whatsappUrl } from "@/lib/quote"
+import { blogs, contact, fleet, packages, tours } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 const nav = [["/", "Home"], ["/tours", "Day tours"], ["/packages", "Packages"], ["/fleet", "Fleet"], ["/blog", "Blog"], ["/testimonials", "Testimonials"], ["/about", "About"], ["/contact", "Contact"]]
 const big = [["/tours", "Day tours", "/images/tile-tours.webp"], ["/packages", "Packages", "/images/tile-packages.webp"], ["/fleet", "Fleet", "/images/tile-cars.webp"]]
+
+const TITLES: Record<string, string> = { "/tours": "Day tours", "/packages": "Holiday packages", "/fleet": "Airport transfers and private cars", "/blog": "Travel notes", "/testimonials": "Testimonials", "/about": "About us", "/contact": "Contact", "/privacy": "Privacy Policy", "/terms": "Terms of Booking", "/cancellation": "Cancellation and Refunds" }
 
 const flipTheme = () => {
   const dark = document.documentElement.classList.toggle("dark")
@@ -27,15 +29,18 @@ const flipTheme = () => {
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const c = contact.use()
   const allTours = tours.use()
+  const allPackages = packages.use()
+  const allBlogs = blogs.use()
   const picked = useTrip()
   const count = tripCount(picked)
   const live = (xs: { published: boolean }[]) => xs.filter((x) => x.published).length
-  const counts: Record<string, number> = { "/tours": live(allTours), "/packages": live(packages.use()), "/fleet": live(fleet.use()) }
+  const counts: Record<string, number> = { "/tours": live(allTours), "/packages": live(allPackages), "/fleet": live(fleet.use()) }
   const path = usePathname()
   const [open, setOpen] = useState(false)
   const [trip, setTrip] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const clear = path === "/" && !scrolled // transparent over the hero
+  const overHero = path === "/" || allPackages.some((p) => p.published && path === `/packages/${p.id}`) // pages that open on a full-bleed photo
+  const clear = overHero && !scrolled // transparent over the hero
   const detail = /^\/(packages|tours|quote)\/./.test(path) // detail pages bring their own bottom bar
 
   useEffect(() => {
@@ -50,21 +55,24 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  const wa = whatsappUrl(c.whatsapp.packages, "Hi! I'd like help planning a trip to Thailand.")
+  // One <title> for the whole site, so every page and shared link names what it shows.
+  const [, kind, slug] = path.split("/")
+  const page = TITLES[path] ?? (!slug ? "" : kind === "tours" ? allTours.find((t) => t.id === slug)?.title : kind === "packages" ? allPackages.find((p) => p.id === slug)?.title : kind === "blog" ? allBlogs.find((b) => b.slug === slug)?.title : kind === "quote" ? `Quote ${slug}` : "") ?? ""
+  const wa = whatsappUrl(waNumbers(c).packages, "Hi! I'd like help planning a trip to Thailand.")
   const tel = `tel:${c.phone.replace(/[^\d+]/g, "")}`
 
   return (
     <>
-      <title>{`${c.name}: ${c.tagline}`}</title>
-      <header className={cn("top-0 z-30 w-full print:hidden transition-[background-color,box-shadow,color] duration-300", path === "/" ? "fixed" : "sticky", clear ? "bg-transparent text-white" : "bg-background/85 text-foreground shadow-[0_1px_0_rgb(16_38_58/0.08)] backdrop-blur-md")}>
+      <title>{page ? `${page} | ${c.name}` : `${c.name}: ${c.tagline}`}</title>
+      <header className={cn("top-0 z-30 w-full print:hidden transition-[background-color,box-shadow,color] duration-300", overHero ? "fixed" : "sticky", clear ? "bg-transparent text-white" : "bg-background/85 text-foreground shadow-[0_1px_0_rgb(16_38_58/0.08)] backdrop-blur-md")}>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="-ml-2 size-11 hover:bg-transparent md:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
+            <Button variant="ghost" size="icon" className="-ml-2 size-11 hover:bg-transparent lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
               <Menu className="size-6" />
             </Button>
             <Link href="/" aria-label={`${c.name} home`}><Wordmark light={clear} /></Link>
           </div>
-          <nav aria-label="Main" className="hidden items-center gap-4 whitespace-nowrap md:flex lg:gap-7">
+          <nav aria-label="Main" className="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-7">
             {nav.slice(1, -1).map(([href, label]) => (
               <Link key={href} href={href} aria-current={path.startsWith(href) ? "page" : undefined} className="relative text-[0.9375rem] font-medium opacity-85 transition-opacity after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-sun after:transition-transform after:duration-300 after:ease-out-expo hover:opacity-100 hover:after:scale-x-100 aria-[current=page]:opacity-100 aria-[current=page]:after:scale-x-100">
                 {label}
@@ -137,7 +145,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <span className="flex h-11 items-center gap-1.5 rounded-full bg-sun px-4 font-semibold text-ink">Review <ArrowRight className="size-4" /></span>
             </button>
           ) : (
-            <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" className="group pointer-events-auto flex h-14 items-center gap-2 rounded-full bg-[#0f7a40] px-4 font-semibold text-white shadow-lift transition-transform hover:-translate-y-0.5 active:scale-95">
+            <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" className="rise group pointer-events-auto flex h-14 items-center gap-2 rounded-full bg-[#0f7a40] px-4 font-semibold text-white shadow-lift transition-transform hover:-translate-y-0.5 active:scale-95">
               <MessageCircle className="size-6" />
               <span className="hidden pr-1 sm:inline">Chat with us</span>
             </a>
