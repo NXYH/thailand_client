@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useState } from "react"
 
 import { AddToTrip } from "@/components/add-to-trip"
-import { Mosaic } from "@/components/gallery"
+import { DetailHero, type Tile } from "@/components/gallery"
 import { Itinerary, type Stop } from "@/components/itinerary"
 import { Badge, Booked, Chip, MobileBar, PageHeader, Pills, PriceTag, ProductCard, SectionHeading, surface, WhatsAppButton } from "@/components/kit"
 import { Reveal } from "@/components/reveal"
@@ -95,6 +95,13 @@ export function KnowBefore({ bring = [], advisories = [] }: { bring?: string[]; 
   )
 }
 
+/** Hero tiles: one named photo per stop. Photos that are not already a cover come first; a tour with too few of those shows its stops anyway. */
+function heroTiles(t: DayTour): Tile[] {
+  const all = t.stops.flatMap((s) => s.images.map((src) => ({ src, name: s.name }))).filter((s, i, a) => a.findIndex((o) => o.src === s.src) === i)
+  const fresh = all.filter((s) => !t.images.includes(s.src))
+  return (fresh.length >= 2 ? fresh : all).slice(0, 4)
+}
+
 const stopsOf = (t: DayTour): Stop[] =>
   t.stops.map((p, i) => ({ label: `STOP ${i + 1}`, title: p.name, place: p, summary: p.description, chips: p.duration ? [{ icon: "clock", text: p.duration }] : undefined }))
 
@@ -147,21 +154,20 @@ export function TourDetail({ id }: { id: string }) {
   if (!t) return ready ? <NotFound what="Tour" href="/tours" back="Back to day tours" /> : <DetailSkeleton />
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-4 pb-28 sm:px-6 sm:pt-8 lg:pb-16">
-      <Mosaic images={t.images} alt={t.title} vt={`tour-${t.id}`} />
-      <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <main className="pb-28 lg:pb-16">
+      <DetailHero
+        vt={`tour-${t.id}`} images={t.images} back={{ href: "/tours", label: "All day tours" }} eyebrow={`${t.location} · ${t.kind === "show" ? "Show" : "Day tour"}`} title={t.title} sub={route(t)}
+        price={rupees(sale(t))} unit="/ adult" chips={[t.duration, t.timing].filter(Boolean)} tiles={heroTiles(t)}
+      />
+      <div className="mx-auto mt-10 grid max-w-6xl gap-x-12 gap-y-10 px-4 sm:px-6 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-14">
           <section>
-            <div className="mb-3 flex flex-wrap items-center gap-2">
+            <div className="mb-5 flex flex-wrap items-center gap-2 empty:hidden">
               {t.badge && <Badge>{t.badge}</Badge>}
-              <span className="text-xs font-semibold tracking-[0.14em] text-primary uppercase">{t.location} · {t.kind === "show" ? "Show" : "Day tour"}</span>
               <Booked n={t.booked} />
             </div>
-            <h1 className="rise font-display text-[2.5rem] sm:text-6xl">{t.title}</h1>
-            <p className="mt-3 text-lg text-muted-foreground">{route(t)}</p>
-            <div className="mt-4 flex flex-wrap gap-2"><Chip icon={<Clock className="size-3.5" />}>{t.duration}</Chip><Chip>{t.timing}</Chip></div>
-            <p className="mt-4 lg:hidden">Adult <b>{rupees(sale(t))}</b>{t.childPrice != null && <> · Child <b>{rupees(t.childPrice)}</b></>}</p>
-            <p className="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed whitespace-pre-line text-foreground/85">{t.description}</p>
+            <p className="lg:hidden">Adult <b>{rupees(sale(t))}</b>{t.childPrice != null && <> · Child <b>{rupees(t.childPrice)}</b></>}</p>
+            <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed whitespace-pre-line text-foreground/85 lg:mt-0">{t.description}</p>
           </section>
 
           {t.stops.length > 0 && (

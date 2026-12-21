@@ -39,7 +39,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const [trip, setTrip] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const overHero = path === "/" || allPackages.some((p) => p.published && path === `/packages/${p.id}`) // pages that open on a full-bleed photo
+  const overHero = path === "/" || allPackages.some((p) => p.published && path === `/packages/${p.id}`) || allTours.some((t) => t.published && path === `/tours/${t.id}`) // pages that open on a full-bleed photo
   const clear = overHero && !scrolled // transparent over the hero
   const detail = /^\/(packages|tours|quote)\/./.test(path) // detail pages bring their own bottom bar
 

@@ -1,11 +1,10 @@
 "use client"
 
-import { ArrowLeft, Check, MapPin, Plane } from "lucide-react"
-import Link from "next/link"
-import { useState, ViewTransition } from "react"
+import { Check, MapPin, Plane } from "lucide-react"
+import { useState } from "react"
 
 import { AddToTrip } from "@/components/add-to-trip"
-import { Lightbox } from "@/components/gallery"
+import { DetailHero } from "@/components/gallery"
 import { Itinerary, type Stop } from "@/components/itinerary"
 import { Badge, Booked, Chip, MobileBar, PageHeader, Pills, PriceTag, ProductCard, SectionHeading, surface, WhatsAppButton } from "@/components/kit"
 import { PackageQuoteForm } from "@/components/package-quote-form"
@@ -110,7 +109,6 @@ export function PackageDetail({ id }: { id: string }) {
   const phone = waNumbers(contact.use()).packages
   const [pick, setPick] = useState<3 | 4 | 5 | null>(null)
   const [hotelPick, setHotelPick] = useState<Record<string, string>>({}) // city -> hotel name; empty means any hotel of the tier
-  const [zoom, setZoom] = useState<string | null>(null)
   if (!pkg) return ready ? <NotFound what="Package" href="/packages" back="See all packages" /> : <DetailSkeleton />
 
   const stars = pick && pkg.tiers.some((t) => t.stars === pick) ? pick : (pkg.tiers[0]?.stars ?? 3)
@@ -127,43 +125,10 @@ export function PackageDetail({ id }: { id: string }) {
 
   return (
     <main className="pb-28 lg:pb-16">
-      {/* Full-screen hero: the animated cover photos with the title, plus four photos from the itinerary (a 2x2 block on desktop, a strip on phones, which stops above the bottom bar). */}
-      <section className="grid min-h-[430px] grid-rows-[1fr_auto] gap-1 text-white supports-[height:1svh]:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[1fr_34%] lg:grid-rows-1 lg:supports-[height:1svh]:min-h-svh">
-        <div className="relative flex items-end overflow-hidden bg-deep">
-          <ViewTransition name={`pkg-${pkg.id}`} share="morph" default="none">
-            <Slideshow images={pkg.images} alt={pkg.title} zoom eager dots interval={6000} className="absolute inset-0" dotsClassName="top-20 bottom-auto right-4 sm:top-auto sm:right-6 sm:bottom-6" />
-          </ViewTransition>
-          <div className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/30 to-ink/40" />
-          <div className="relative w-full px-4 pt-28 pb-8 sm:px-6 sm:pb-14 lg:pr-10 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] [@media(max-height:680px)]:pt-20 [@media(max-height:680px)]:pb-5">
-            <Link href="/packages" aria-label="All packages" className="-ml-3 mb-4 grid size-11 place-items-center rounded-full transition-colors hover:bg-white/15"><ArrowLeft className="size-5" /></Link>
-            <p className="rise text-sm font-semibold tracking-[0.22em] text-white/85 uppercase">{pkg.days.length} days / {pkg.nights} nights</p>
-            <h1 className="rise mt-3 max-w-3xl font-display text-[2.75rem] sm:text-6xl xl:text-7xl" style={{ ["--delay" as string]: "90ms" }}>{pkg.title}</h1>
-            <p className="rise mt-4 max-w-xl text-lg text-white/90 sm:text-xl max-lg:[@media(max-height:680px)]:hidden" style={{ ["--delay" as string]: "180ms" }}>{shortRoute(pkg)}</p>
-            <div className="rise mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 sm:justify-start" style={{ ["--delay" as string]: "270ms" }}>
-              {pkg.tiers.length > 0 && (
-                <p className="leading-tight">
-                  <span className="block text-xs font-semibold tracking-[0.14em] text-white/75 uppercase">Starting from</span>
-                  <span className="font-display text-4xl text-sun">{rupees(sale(cheapestTier(pkg)))}</span> <span className="text-sm text-white/75">/ person</span>
-                </p>
-              )}
-              <div className="flex flex-wrap gap-2">{pkg.themes.map((t) => <span key={t} className="rounded-full border border-white/50 bg-white/10 px-3.5 py-1 text-sm font-medium backdrop-blur-md">{t}</span>)}</div>
-            </div>
-          </div>
-        </div>
-        {spots.length === 4 && (
-          <div className="grid grid-cols-4 gap-1 lg:grid-cols-2 lg:grid-rows-2">
-            {spots.map((s) => (
-              <button key={s.src} type="button" onClick={() => setZoom(s.src)} aria-label={`Enlarge photo of ${s.name}`} className="group relative h-24 overflow-hidden bg-deep text-left sm:h-36 lg:h-auto">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.src} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-105" />
-                <span className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/5 to-ink/35" />
-                <span className="absolute inset-x-0 bottom-0 line-clamp-2 p-2 text-[0.6875rem] leading-tight font-semibold sm:p-3 sm:text-sm lg:p-5 lg:text-lg lg:leading-snug">{s.name}</span>
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-      <Lightbox src={zoom} alt={pkg.title} onClose={() => setZoom(null)} />
+      <DetailHero
+        vt={`pkg-${pkg.id}`} images={pkg.images} back={{ href: "/packages", label: "All packages" }} eyebrow={`${pkg.days.length} days / ${pkg.nights} nights`} title={pkg.title} sub={shortRoute(pkg)}
+        price={pkg.tiers.length > 0 ? rupees(sale(cheapestTier(pkg))) : undefined} unit="/ person" chips={pkg.themes} tiles={spots.length === 4 ? spots : []}
+      />
 
       <div className="mx-auto mt-10 grid max-w-6xl gap-x-12 gap-y-10 px-4 sm:px-6 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-14">
